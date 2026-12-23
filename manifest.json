@@ -1,6 +1,7 @@
 {
   "name": "Eldora",
   "short_name": "Eldora",
+  "version": "8.9",
   "id": "./",
   "start_url": "./",
   "scope": "./",
