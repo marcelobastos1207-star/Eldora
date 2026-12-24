@@ -1155,7 +1155,7 @@ https://kenney.nl/support
     <div class="sts-wallet"><span>✦ Ativas <b id="sts-active-points">0</b></span><span>◇ Passivas <b id="sts-passive-points">0</b></span></div>
     <button type="button" class="sts-close" id="sts-close" aria-label="Fechar árvore">✕</button>
   </header>
-  <div class="sts-toolbar"><div class="sts-legend"><span><i class="legend-active"></i> Ativas</span><span><i class="legend-passive"></i> Passivas</span><span><i class="legend-learned"></i> Aprendidas</span><span><i class="legend-locked"></i> Bloqueadas</span></div><div class="sts-zoom"><button type="button" id="sts-zoom-out" aria-label="Diminuir zoom">−</button><b id="sts-zoom-label">100%</b><button type="button" id="sts-zoom-in" aria-label="Aumentar zoom">+</button><button type="button" id="sts-zoom-reset">Centralizar</button></div></div>
+  <div class="sts-toolbar"><div style="display:flex;gap:6px"><button type="button" class="btn ghost sm" data-sts-tab="active">✦ Ativas</button><button type="button" class="btn ghost sm" data-sts-tab="passive">◇ Passivas</button></div><div class="sts-legend"><span><i class="legend-active"></i> Ativas</span><span><i class="legend-passive"></i> Passivas</span><span><i class="legend-learned"></i> Aprendidas</span><span><i class="legend-locked"></i> Bloqueadas</span></div><div class="sts-zoom"><button type="button" id="sts-zoom-out" aria-label="Diminuir zoom">−</button><b id="sts-zoom-label">100%</b><button type="button" id="sts-zoom-in" aria-label="Aumentar zoom">+</button><button type="button" id="sts-zoom-reset">Centralizar</button></div></div>
   <div class="sts-main"><div class="sts-map-viewport" id="sts-map-viewport"><div class="sts-map" id="sts-map"><svg class="sts-links" id="sts-links" viewBox="0 0 1000 900" aria-hidden="true"></svg><div class="sts-branch-labels"><span>VANGUARDA</span><span>DOMÍNIO</span><span>SOBREVIVÊNCIA</span><span>DESTINO</span></div><div id="sts-nodes"></div></div></div>
     <aside class="sts-detail" id="sts-detail"><div class="sts-detail-seal">✧</div><small>SELECIONE UMA TÉCNICA</small><h3>Conheça seu caminho</h3><p>Toque em qualquer nó da árvore para ver seus efeitos, requisitos e custo de aprendizado.</p><div class="sts-detail-foot">As trilhas são exclusivas da classe e da especialização escolhida. Cada técnica exige a etapa anterior da mesma trilha.</div></aside>
   </div>
@@ -1366,6 +1366,23 @@ https://kenney.nl/support
         <label><input type="checkbox" id="cfg-auto-update" checked> Atualizar o app automaticamente</label>
         <button type="button" class="btn ghost sm" id="check-update">Verificar agora</button>
         <small id="update-status">O app busca sozinho a versão publicada mais recente.</small>
+      </div>
+	  <div class="control-layout-box">
+        <b>Backup do save</b>
+        <p>Guarde um arquivo com seus personagens ou volte a uma cópia automática.</p>
+        <button type="button" class="btn ghost sm" id="bk-export">Exportar backup</button>
+        <button type="button" class="btn ghost sm" id="bk-import">Importar backup</button>
+        <button type="button" class="btn ghost sm" id="bk-history">Ver cópias automáticas</button>
+        <input type="file" id="bk-file" accept=".json,application/json" hidden>
+        <div class="chap-list" id="bk-list" hidden></div>
+        <small id="bk-status">Para importar ou restaurar, volte ao Menu Principal.</small>
+      </div>
+	  <div class="control-layout-box">
+        <b>Controle (gamepad)</b>
+        <p>Toque num comando e aperte o novo botão. Analógicos e navegação dos menus são fixos. Segurando Habilidades: X, Y, B, A, RB e RT usam as habilidades 1 a 6.</p>
+        <div class="chap-list" id="gp-map" style="max-height:260px"></div>
+        <button type="button" class="btn ghost sm" id="gp-reset">Restaurar padrão</button>
+        <small id="gp-status">Nomes no padrão Xbox.</small>
       </div>
 	  <div class="control-layout-box">
         <b>Controles na tela</b>
@@ -1942,10 +1959,72 @@ function createAdaptiveHeroTree(clsId, modelId){
   }
   return tree;
 }
+// 35 técnicas exclusivas por personagem (15 ativas e 20 passivas), depois das 32 originais.
+const X_DATA={"vanguard":[0,1.0,1.0,1,"slam","Investida do Estandarte:C;Terremoto de Escudos:A;Lança do Comandante:S;Queda do Aríete:M;Pancada de Broquel:J;Sentença do Capitão:X;Juramento de Sangue Leal:D;Ataduras de Campanha:H;Ordem de Marcha:F;Brado da Vanguarda:G;Parede Inabalável:B;Última Linha:I;Carga Suicida:P;Hino da Legião:L;Meditação de Quartel:W","Escola de Cavalaria:at;Têmpera Real:df+;Guarda Alta:dr+;Vigília do Sentinela:rg;Pulmão de Infantaria:st+;Brasão Temido:el;Disciplina Marcial:rc;Veterano de Cerco:xp;Soldo de Oficial:go;Cota Dupla:df;Ombro a Ombro:dr;Marcha Forçada:mv;Contragolpe Treinado:cr;Peso da Armadura:cd;Resistir até o Fim:fu;Primeiro na Brecha:op;Sem Prisioneiros:fi;Cantil do Intendente:mp;Medalha da Sorte:lk;Sangue Frio:li"],"gladiator":[0,1.15,0.9,0,"slam","Giro do Coliseu:A;Arremesso de Tridente:S;Fatiar da Arena:C;Salto do Campeão:M;Cotovelada Suja:J;Polegar para Baixo:X;Beber a Vitória:D;Aplauso da Multidão:H;Fôlego do Lutador:F;Rugido Bestial:G;Pose Intimidadora:B;Esquiva Teatral:I;Tudo ou Nada:P;Volta Triunfal:L;Silêncio antes do Sinal:W","Calos de Areia:at+;Chifres Afiados:cd+;Fúria Encurralada:fu+;Punhos Incansáveis:as;Favorito do Público:go+;Cicatrizes Antigas:df;Sede de Arena:li+;Golpe de Abertura:op;Misericórdia Negada:fi+;Derruba Feras:el;Pernas de Touro:mv;Couro Curtido:dr;Instinto de Fosso:cr;Sobrevivente:rg;Treino Brutal:st;Escola dos Mortos:xp;Amuleto do Liberto:lk;Ritmo do Tambor:rc;Vinho Temperado:mp;Sangue Quente:at"],"nightblade":[0,1.2,0.85,0,"execute","Talho da Meia-Noite:J;Leque de Punhais:A;Agulha Silenciosa:S;Dança das Adagas:C;Queda do Telhado:M;Garganta Aberta:X;Beijo Sanguíneo:D;Unguento Clandestino:H;Sumiço no Beco:I;Contrato Assinado:G;Manto Bífido:B;Juramento Negro:P;Respiração Contida:F;Lua Nova:W;Réquiem Sussurrado:L","Fio Invisível:cr+;Ponto Vital:cd+;Ataque pelas Costas:op+;Pulso Frio:as+;Encomenda Cumprida:go;Passo sem Som:mv;Veia Certa:li;Golpe de Graça:fi+;Lâmina Gêmea:at;Caçador de Nobres:el;Máscara de Couro:df;Vulto Esquivo:dr;Acuado e Letal:fu;Paciência Sombria:rc;Arquivo de Alvos:xp;Moeda Marcada:lk;Cicuta Diluída:rg;Treino nos Telhados:st;Foco do Carrasco:mp;Crueldade Precisa:cr"],"phantom":[0,0.95,1.25,1,"knives","Chuva de Estiletes:A;Frasco Corrosivo:M;Dardo de Musgo:S;Ricochete Triplo:C;Piparote de Faca:J;Dose Letal:X;Sanguessuga de Bolso:D;Tônico Verde:H;Gás Revigorante:F;Elixir da Pressa:G;Névoa Protetora:B;Bomba de Fumaça:I;Mistura Instável:P;Nuvem Curativa:L;Destilar Éter:W","Pés de Lebre:mv+;Bandoleira Cheia:as+;Veneno Lento:rg;Toxicologia:el;Bolsos Fundos:go+;Trevo no Frasco:lk+;Alquimia de Rua:rc+;Mãos Leves:cr;Reflexo de Gato:dr;Fôlego de Fugitivo:st+;Fórmula Secreta:mp;Aço Envenenado:at;Alvo Desprevenido:op;Antídoto Próprio:df;Toxina Final:fi;Nervos à Flor:fu;Extrato Vital:li;Caderno de Receitas:xp;Cristal de Arsênico:cd;Catalisador:ma"],"crusader":[1,1.05,1.0,1,"smite","Lança do Meio-Dia:S;Explosão da Auréola:A;Arco do Sol Nascente:C;Julgamento Celeste:M;Fagulha Sagrada:J;Absolvição Final:X;Comunhão de Luz:D;Imposição das Mãos:H;Cântico Matinal:L;Zelo Ardente:G;Asas Protetoras:B;Milagre Solar:I;Voto de Martírio:P;Prece Silenciosa:W;Vigor do Peregrino:F","Fé Radiante:ma+;Espada Consagrada:at;Calor da Aurora:rg+;Graça Divina:li;Ombreiras Aladas:df;Halo Vigilante:dr;Flagelo dos Ímpios:el+;Primeira Luz:op;Penitência:fi;Mártir Desperto:fu;Fonte Benta:mp+;Liturgia:rc;Dízimo:go;Escrituras:xp;Providência:lk;Estrela Polar:cr;Ira Justa:cd;Passo do Peregrino:mv;Jejum Disciplinado:st;Mão Fervorosa:as"],"templar":[0,0.95,0.95,2,"spear","Muralha de Prata:B;Golpe de Torre:C;Estocada do Guardião:S;Sino de Guerra:A;Toque da Pluma:J;Martelo do Veredito:M;Sentença Argêntea:X;Cálice Partilhado:D;Bálsamo do Templo:H;Santuário:I;Voto de Vingança:P;Estandarte Celeste:G;Círculo de Amparo:L;Vigília Noturna:W;Respiro Sob o Elmo:F","Aço Celeste:df+;Escudo de Ferro Branco:dr+;Voto de Guarda:rg+;Coluna do Templo:df;Calma Monástica:mp;Juramento Antigo:el;Armadura Polida:dr;Persistência:st;Lâmina Benzida:at;Luz no Metal:ma;Sangue do Mártir:fu;Ritos Diários:rc;Sabedoria do Claustro:xp;Esmola:go;Relíquia Guardada:lk;Fervor Contido:cr;Peso da Justiça:cd;Cura Partilhada:li;Ronda Incansável:mv;Punição Exemplar:fi"],"runeseer":[1,1.0,1.2,1,"prism","Glifo Detonante:A;Raio do Cristal:S;Tríade Orbital:C;Selo do Colapso:M;Runa Menor:J;Presságio Fatal:X;Sifão Etéreo:D;Inscrição Curativa:H;Círculo de Recarga:W;Runa do Poder:G;Barreira Geométrica:B;Fora do Tempo:I;Profecia Proibida:P;Constelação Viva:L;Sopro do Vidente:F","Geometria Sagrada:ma+;Cristais Orbitais:rc+;Visão Antecipada:cr;Maré de Éter:mp+;Leitura do Destino:lk+;Tomo Decifrado:xp+;Gola Rúnica:df;Campo de Distorção:dr;Eco do Glifo:cd;Traço Fluente:as;Runa da Raiz:rg;Sinal de Ruína:el;Primeiro Verso:op;Último Verso:fi;Levitação Leve:mv;Ouro Transmutado:go;Fio do Etéreo:li;Alarme Arcano:fu;Postura do Escriba:st;Lâmina Inscrita:at"],"bloodsage":[1,1.15,0.95,1,"blood","Vórtice Carmesim:A;Lança de Hemácias:S;Foice de Cinzas:C;Sol de Rubi:M;Gota Cortante:J;Colheita Rubra:X;Transfusão Profana:D;Coágulo Restaurador:H;Sacrifício Arcano:P;Êxtase Sanguíneo:G;Carapaça de Crosta:B;Corpo de Cinzas:I;Rito das Brasas:L;Sangria de Mana:W;Coração Disparado:F","Sangue Antigo:li+;Vitalidade Roubada:rg+;Cinzas Ardentes:ma+;Pacto Desesperado:fu+;Auréola Rubi:cd;Veias Abertas:cr;Pele Calcinada:df;Manto Flutuante:dr;Cheiro de Morte:fi+;Devorador de Titãs:el;Primeira Gota:op;Pulso Acelerado:as;Reservatório Vermelho:mp;Rito Abreviado:rc;Grimório de Ossos:xp;Tributo dos Caídos:go;Presságio Rubro:lk;Passos de Fuligem:mv;Fígado de Ferro:st;Garras Rituais:at"],"archmage":[1,1.1,1.3,2,"comet","Nova de Safira:A;Agulha de Gelo:S;Leque Glacial:C;Cometa do Grimório:M;Centelha Azul:J;Zero Absoluto:X;Dreno Estelar:D;Orvalho Curativo:H;Página em Branco:W;Sobrecarga Arcana:G;Égide de Cristal:B;Parada Temporal:I;Feitiço Proibido:P;Aurora Boreal:L;Brisa Revigorante:F","Erudição Suprema:ma+;Grimório Aberto:rc+;Mente Cristalina:mp+;Catedrático:xp+;Armadura de Geada:df;Escudo Cinético:dr;Fórmula Precisa:cr;Ressonância:cd;Conjuração Fluida:as;Levitação:mv;Lei da Entropia:fi;Tese de Abertura:op;Contra Colossos:el;Calor Residual:rg;Transmutar Cobre:go;Constelação Favorável:lk;Reação de Emergência:fu;Fio de Mana:li;Postura Serena:st;Cajado Lastreado:at"],"pyromancer":[1,1.25,1.0,2,"eruption","Anel de Fogo:A;Dardo Incandescente:S;Chicote de Chamas:C;Erupção Vulcânica:M;Fagulha:J;Cremação:X;Beber as Brasas:D;Cauterizar:H;Combustão Interior:P;Febre Ígnea:G;Cortina de Cinzas:B;Renascer da Fênix:I;Fogueira Acolhedora:L;Inalar Fumaça:W;Sangue Fervente:F","Piromania:ma+;Ponto de Ignição:cr+;Labareda Cruel:cd+;Queimar até o Osso:fi;Pavio Curto:rc;Calor Crescente:fu+;Primeira Chama:op;Derrete Gigantes:el;Brasa Vital:li;Manto Térmico:df;Fumaça Densa:dr;Ligeiro como Faísca:mv;Mãos em Brasa:as;Carvão Interno:mp;Lenha Seca:st;Calor que Cura:rg;Cinzas do Saber:xp;Ouro Fundido:go;Faísca da Sorte:lk;Ferro em Brasa:at"],"ranger":[0,1.0,1.4,1,"rain","Salva do Vale:A;Flecha do Carvalho:S;Tiro Tríplice:C;Tempestade de Setas:M;Disparo Rápido:J;Abate Limpo:X;Flecha Farpada Vital:D;Ervas do Bosque:H;Segundo Vento:F;Grito do Falcão:G;Casca de Árvore:B;Camuflagem Perfeita:I;Caçada Feroz:P;Fogueira de Patrulha:L;Escutar a Mata:W","Corda Retesada:at+;Passo na Trilha:mv+;Fôlego de Batedor:st+;Rastreador:xp;Aljava Leve:as;Olhar Atento:cr;Capa de Folhas:dr;Remédios do Mato:rg+;Presa Ferida:fi;Flecha de Surpresa:op;Caça Grossa:el;Peles Valiosas:go;Pata de Coelho:lk;Couro de Cervo:df;Instinto Selvagem:fu;Ponta Serrilhada:cd;Sabor da Caça:li;Ritmo da Mata:rc;Orvalho da Manhã:mp;Seiva Mística:ma"],"marksman":[0,1.3,1.6,0,"snipe","Tiro do Crepúsculo:S;Seta Explosiva:A;Perfuração em Linha:C;Disparo do Horizonte:M;Saque Relâmpago:J;Entre os Olhos:X;Troféu de Sangue:D;Curativo de Viagem:H;Mira Absoluta:G;Cobertura:B;Passo nas Sombras da Tarde:I;Aposta Arriscada:P;Acampamento Dourado:L;Contar o Vento:W;Trocar de Posição:F","Olho de Lince:cr+;Calibre Pesado:cd+;Recompensa Dobrada:go+;Primeiro Disparo:op+;Cabeça a Prêmio:el+;Tiro de Misericórdia:fi;Arco Recurvo:at;Recarga Ensaiada:rc;Dedos Ágeis:as;Botas de Espreita:mv;Gibão Reforçado:df;Distância Segura:dr;Nervos de Aço:fu;Diário de Caça:xp;Pluma da Fortuna:lk;Ração Seca:rg;Pulmões Calmos:st;Luneta Gravada:mp;Marca Sangrenta:li;Pólvora Arcana:ma"]};
+// ativas: valores base; m = dano, r = alcance, n = alvos, demais = fração recuperada, bônus ou duração
+const X_KINDS={A:{m:1.4,r:9,n:8},S:{m:3.0,r:18,n:1},C:{m:2.0,r:6,n:3},M:{m:2.5,r:13,n:5,cd:28},J:{m:1.4,r:7,n:1,cd:6},X:{m:2.2,r:9,n:1,fin:2},D:{m:1.2,r:8,n:3,drain:.06,cd:24},
+  H:{heal:.32,cd:30},W:{mp:.45,free:1,cd:35},F:{st:.7,heal:.06,cd:25},G:{dmg:1.35,t:8,cd:30},B:{def:.45,t:6,cd:30},I:{inv:2.2,cd:35},P:{dmg:1.6,t:6,cost:.15,cd:30},L:{m:1.2,r:10,n:6,heal:.14,cd:30}};
+// passivas: efeito, valor por força 1, texto
+const X_STATS={at:['x_atk',4,'% de ataque físico'],ma:['x_matk',4,'% de dano mágico'],df:['x_def',4,'% de defesa'],cr:['x_crit',2,'% de chance crítica'],cd:['x_critdmg',6,'% de dano crítico'],
+  li:['x_life',1,'% de dreno de vida'],as:['x_aspd',3,'% de velocidade de ataque'],mv:['x_move',3,'% de velocidade de movimento'],dr:['x_dr',2,'% de redução de dano'],rg:['x_regen',0.6,' de vida por segundo'],
+  xp:['x_xp',4,'% de experiência'],go:['x_gold',6,'% de ouro por abate'],mp:['x_mpreg',0.8,' de mana por segundo'],st:['x_streg',8,'% de recuperação de estamina'],el:['x_elite',5,'% de dano contra elites e chefes'],
+  fi:['x_finish',8,'% de dano em inimigos feridos'],op:['x_opener',8,'% de dano em inimigos com vida cheia'],fu:['x_fury',8,'% de dano com menos de metade da vida'],lk:['x_luck',6,'% de chance de itens raros'],rc:['x_cdr',3,'% de redução de recarga']};
+function xDescribe(a){
+  const p=v=>Math.round(v*100), out=[];
+  if(a.m) out.push(`Causa ${p(a.m)}% ${a.magic?'do dano mágico':'do ATQ'} em ${a.n>1?`até ${a.n} inimigos`:'um inimigo'} (alcance ${Math.round(a.r)})`);
+  if(a.fin) out.push('dobro contra alvos com menos de 35% de vida');
+  if(a.drain) out.push(`cura ${p(a.drain)}% da vida por alvo`);
+  if(a.heal) out.push(`recupera ${p(a.heal)}% da vida`);
+  if(a.mp) out.push(`recupera ${p(a.mp)}% da mana sem custo`);
+  if(a.st) out.push(`recupera ${p(a.st)}% da estamina`);
+  if(a.cost) out.push(`sacrifica ${p(a.cost)}% da vida atual`);
+  if(a.dmg) out.push(`+${p(a.dmg-1)}% de dano por ${a.t}s`);
+  if(a.def) out.push(`-${p(1-a.def)}% de dano recebido por ${a.t}s`);
+  if(a.inv) out.push(`invulnerável por ${a.inv}s`);
+  const t=out.join(', ')+`. Recarga ${a.cd||20}s.`; return t[0].toUpperCase()+t.slice(1);
+}
+function xSkills(modelId){
+  const d=X_DATA[modelId]; if(!d) return [];
+  const [magic,dmg,range,extra,vfx,actives,passives]=d;
+  const act=actives.split(';').map(e=>{ const [name,k]=e.split(':'), a=Object.assign({},X_KINDS[k]);
+    if(a.m){ a.m=Math.round(a.m*dmg*20)/20; a.r=Math.round(a.r*range); if(a.n>1) a.n+=extra; a.magic=magic; }
+    a.vfx=a.m?vfx:a.heal?'healburst':a.def||a.inv?'bastion':a.dmg?'frenzy':'aura';
+    return ['active',name,xDescribe(a),'x_active',a]; });
+  const pas=passives.split(';').map(e=>{ const [name,code]=e.split(':'), strong=code.endsWith('+'), [kind,v,label]=X_STATS[code.slice(0,2)], mult=strong?1.5:1;
+    return ['passive',name,`+${String(Math.round(v*mult*10)/10).replace('.',',')}${label} (equipada).`,kind,mult]; });
+  return [...act,...pas];
+}
+// soma a força das passivas equipadas de um efeito
+const xp=kind=>!P?0:(P.equippedSkills||[]).reduce((t,i)=>{ const n=heroTree()[i]; return n&&n[0]==='passive'&&n[3]===kind?t+(n[4]||1)*treePowerAt(treeLevel(i)):t; },0);
+function useExtraSkill(idx,n){
+  const a=n[4], power=treePowerAt(treeLevel(idx)), cost=a.free?0:22;
+  if(P.mp<cost){toast({name:'Mana insuficiente',rarity:'Common',icon:'aura'},'A técnica precisa de '+cost+' de mana.');return;}
+  P.mp-=cost;
+  if(a.cost) P.hp=Math.max(1,P.hp*(1-a.cost));
+  const pos=P.pos.clone();
+  const targets=a.m?(G.enemies||[]).filter(e=>e&&e.hp>0&&e.group&&e.group.position.distanceTo(pos)<a.r).sort((x,y)=>x.group.position.distanceTo(pos)-y.group.position.distanceTo(pos)).slice(0,a.n):[];
+  spawnAbilityVFX(a.vfx,pos,targets);
+  if(a.heal) P.hp=Math.min(P.maxHp,P.hp+a.heal*power*P.maxHp);
+  if(a.mp) P.mp=Math.min(P.maxMp,P.mp+a.mp*power*P.maxMp);
+  if(a.st) P.st=Math.min(P.maxSt,P.st+a.st*power*P.maxSt);
+  if(a.dmg||a.def) P.buffs.push({name:n[1],icon:'aura',t:a.t*power,damage:a.dmg||1,defense:a.def||1});
+  if(a.inv) P.invuln=Math.max(P.invuln||0,a.inv*power);
+  targets.forEach(e=>{
+    const finish=a.fin&&e.hp<e.maxHp*.35?a.fin:1;
+    const dmg=Math.max(1,Math.round((a.magic?getMagicAtk():getAtk())*a.m*power*finish));
+    applyDamageToEnemy(e,dmg,false,e.group.position.clone().add(new THREE.Vector3(0,1,0)));
+  });
+  if(a.drain) P.hp=Math.min(P.maxHp,P.hp+a.drain*power*targets.length*P.maxHp);
+  P.abilityCd=(a.cd||20)*(1-Math.min(.4,xp('x_cdr')*.03));
+  toast({name:n[1],rarity:'Epic',icon:'aura'},targets.length?`${targets.length} alvo(s) atingido(s).`:'Técnica ativada.');
+  refreshHUD(true); saveGame(true);
+}
 function ensureHeroTree(clsId, modelId){
   if(!HERO_TREES[clsId])HERO_TREES[clsId]={};
   if(!HERO_TREES[clsId][modelId])HERO_TREES[clsId][modelId]=createAdaptiveHeroTree(clsId,modelId);
-  return HERO_TREES[clsId][modelId];
+  const tree=HERO_TREES[clsId][modelId];
+  if(tree.length===32) tree.push(...xSkills(modelId));
+  return tree;
 }
 function heroTreeKey(){ return `${P?.cls||selectedClass||'warrior'}:${P?.modelId||getClassModel(P?.cls||selectedClass).id}`; }
 function heroTree(){ const cls=P?.cls||selectedClass||'warrior'; const mdl=P?.modelId||getClassModel(cls).id; return ensureHeroTree(cls,mdl); }
@@ -1957,25 +2036,38 @@ function treeNodeId(i){ return heroTreeKey()+':'+i; }
 function treeNodeUnlocked(i){ return !!(P?.treeNodes||[]).includes(treeNodeId(i)); }
 function renderHeroTree(){
   const nodes=heroTree(), unlocked=nodes.filter((n,i)=>treeNodeUnlocked(i)).length;
-  return `<section class="hero-tree"><header><div><b>Árvore de Maestria · ${getClassModel(P.cls,P.modelId).name}</b><small>${nodes.length} técnicas exclusivas · ${unlocked}/${nodes.length} desbloqueadas</small></div><div class="tree-point-wallet"><span class="active-wallet">✦ Ativas: <b>${P.activeSkillPoints||0}</b></span><span class="passive-wallet">◇ Passivas: <b>${P.passiveSkillPoints||0}</b></span></div></header><button type="button" class="tree-open-full" id="tree-open-full">✧ EXPLORAR ÁRVORE COMPLETA</button>
-  <div class="tree-branches tree-32">${nodes.map((n,i)=>`<article class="tree-node ${n[0]} ${treeNodeUnlocked(i)?'learned':''}">
-    <div class="node-gem">${n[0]==='active'?'✦':'◇'}</div><div class="node-copy"><small>${n[0]==='active'?'HABILIDADE ATIVA':'HABILIDADE PASSIVA'} · TRILHA ${treeNodeBranch(i)+1} · ETAPA ${treeNodeTier(i)+1}</small><b>${n[1]}</b><p>${n[2]}</p></div>
-    <button type="button" data-tree-node="${i}" ${!treeNodeUnlocked(i)&&(n[0]==='active'?(P.activeSkillPoints||0)<1:(P.passiveSkillPoints||0)<1)?'disabled':''}>${treeNodeUnlocked(i)?(isTreeSkillEquipped(i)?'REMOVER DO ATALHO':'EQUIPAR'):(n[0]==='active'?'1 PONTO ATIVO':'1 PONTO PASSIVO')}</button>
-  </article>`).join('')}</div>
-  <p class="tree-hint">Equipe até 6 habilidades ativas e/ou passivas nos atalhos. Ativas podem ser usadas tocando no atalho ou pelas teclas 1–6; passivas equipadas ficam sempre em efeito.</p></section>`;
+  const card=i=>{ const n=nodes[i], lv=treeLevel(i), req=treeNodePrerequisite(i), active=n[0]==='active';
+    const canUp=lv<TREE_MAX_LEVEL && (lv>0||treeNodeCanLearn(i)) && treePoints(i)>0;
+    return `<article class="tree-node ${n[0]} ${lv?'learned':''}">
+    <div class="node-gem">${active?'✦':'◇'}</div><div class="node-copy"><small>TRILHA ${treeNodeBranch(i)+1} · ETAPA ${treeNodeTier(i)+1} · NÍVEL ${lv}/${TREE_MAX_LEVEL}</small><b>${n[1]}</b><p>${n[2]}</p>${!lv&&req!==null&&!treeNodeCanLearn(i)?`<p>Requer ${nodes[req][1]} no nível ${TREE_REQ_LEVEL}.</p>`:''}</div>
+    <button type="button" data-tree-node="${i}" ${canUp?'':'disabled'}>${lv>=TREE_MAX_LEVEL?'NÍVEL MÁXIMO':lv?'SUBIR NÍVEL':'APRENDER'}</button>
+    ${lv?`<button type="button" data-tree-equip="${i}">${isTreeSkillEquipped(i)?'REMOVER DO ATALHO':'EQUIPAR'}</button>`:''}
+  </article>`; };
+  const group=(type,title)=>`<h3>${title}</h3><div class="tree-branches tree-32">${nodes.map((n,i)=>n[0]===type?card(i):'').join('')}</div>`;
+  return `<section class="hero-tree"><header><div><b>Árvore de Maestria · ${getClassModel(P.cls,P.modelId).name}</b><small>${unlocked}/${nodes.length} desbloqueadas</small></div><div class="tree-point-wallet"><span class="active-wallet">✦ Ativas: <b>${P.activeSkillPoints||0}</b></span><span class="passive-wallet">◇ Passivas: <b>${P.passiveSkillPoints||0}</b></span></div></header>
+  <button type="button" class="btn ghost sm" id="tree-open-full">Abrir árvores</button>
+  ${group('active','Árvore de ativas')}${group('passive','Árvore de passivas')}
+  <p class="tree-hint">Leve uma técnica ao nível ${TREE_REQ_LEVEL} para liberar a próxima. Equipe até 6 nos atalhos.</p></section>`;
 }
 // A árvore expansiva organiza as 32 técnicas em quatro trilhas de oito etapas.
 // Cada nó exige a etapa anterior da própria trilha; as quatro raízes são independentes.
-function treeNodesPerBranch(){ return Math.ceil(heroTree().length/4); }
-function treeNodeBranch(i){ return Math.min(3,Math.floor(i/treeNodesPerBranch())); }
-function treeNodeTier(i){ return i%treeNodesPerBranch(); }
-function treeNodePrerequisite(i){ const tier=treeNodeTier(i); return tier===0?null:i-1; }
+function treeNodeBranch(i){ return i<32?Math.floor(i/8):(i-32)%4; }
+const TREE_REQ_LEVEL=5, TREE_MAX_LEVEL=10;
+// pré-requisito e etapa contam só técnicas do mesmo tipo: ativas e passivas são árvores separadas
+function treeSameType(i){ const nodes=heroTree(); return nodes.map((n,j)=>j).filter(j=>nodes[j][0]===nodes[i][0]&&treeNodeBranch(j)===treeNodeBranch(i)); }
+function treeNodeTier(i){ return treeSameType(i).indexOf(i); }
+function treeNodePrerequisite(i){ const list=treeSameType(i), t=list.indexOf(i); return t>0?list[t-1]:null; }
+function treeLevel(i){ return treeNodeUnlocked(i)?Math.min(TREE_MAX_LEVEL,Math.max(1,Number(P.treeLevels?.[treeNodeId(i)])||1)):0; }
+// força da técnica: +15% do efeito base por nível acima do 1
+function treePowerAt(level){ return level?1+0.15*(level-1):0; }
+function treePassivePower(...kinds){ return heroTree().reduce((m,n,i)=>n[0]==='passive'&&kinds.includes(n[3])?Math.max(m,treePowerAt(treeLevel(i))):m,0); }
+function treePoints(i){ return (heroTree()[i][0]==='active'?P.activeSkillPoints:P.passiveSkillPoints)||0; }
 function treeNodeCanLearn(i){
   if(treeNodeUnlocked(i))return false;
   const req=treeNodePrerequisite(i);
-  return req===null || treeNodeUnlocked(req);
+  return req===null || treeLevel(req)>=TREE_REQ_LEVEL;
 }
-let stsSelectedNode=null, stsScale=1, stsReturnToInventory=false, stsDrag=null, stsInstalled=false;
+let stsTab='active', stsSelectedNode=null, stsScale=1, stsReturnToInventory=false, stsDrag=null, stsInstalled=false;
 const STS_BRANCHES=()=>heroTreeBranches();
 function renderSkillTreeScreen(){
   if(!P)return;
@@ -1987,27 +2079,28 @@ function renderSkillTreeScreen(){
   $('sts-passive-points').textContent=P.passiveSkillPoints||0;
   const branchLabels=$('sts-map')?.querySelector('.sts-branch-labels');
   if(branchLabels)branchLabels.innerHTML=heroTreeBranches().map(label=>`<span>${label.toUpperCase()}</span>`).join('');
-  const width=1000, center={x:500,y:450};
-  // Três grandes caminhos visuais: azul ao norte, verde a sudoeste e
-  // vermelho a sudeste. A quarta trilha lógica abre um segundo ramo vermelho.
-  const armForBranch=branch=>branch===0?'blue':branch===1?'green':'red';
-  const angles=[-Math.PI/2,2.48,0.62,0.96];
+  const center={x:500,y:450};
+  const armForBranch=branch=>['blue','green','red','red'][branch];
+  const angles=[-3*Math.PI/4,-Math.PI/4,Math.PI/4,3*Math.PI/4];
+  const shownNode=i=>nodes[i][0]===stsTab;
+  document.querySelectorAll('[data-sts-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stsTab===stsTab));
+  document.querySelectorAll('[data-sts-tab]').forEach(b=>b.style.borderColor=b.dataset.stsTab===stsTab?'#f0d28c':'');
   const centers=nodes.map((n,i)=>{
-    const branch=treeNodeBranch(i), tier=treeNodeTier(i);
-    const angle=angles[branch]+(tier%2===0?-1:1)*0.025;
-    const radius=82+tier*(Math.min(43,350/Math.max(1,treeNodesPerBranch()-1)));
+    const branch=treeNodeBranch(i), angle=angles[branch], steps=Math.max(1,treeSameType(i).length-1);
+    const radius=110+treeNodeTier(i)*Math.min(150,460/steps);
     return {x:center.x+Math.cos(angle)*radius,y:center.y+Math.sin(angle)*radius};
   });
   $('sts-links').innerHTML=nodes.map((n,i)=>{
-    const req=treeNodePrerequisite(i); if(req===null)return '';
+    const req=treeNodePrerequisite(i); if(req===null||!shownNode(i))return '';
     const a=centers[req],b=centers[i],lit=treeNodeUnlocked(req)&&treeNodeUnlocked(i);
     return `<path class="sts-link arm-${armForBranch(treeNodeBranch(i))} ${lit?'lit':''}" d="M ${a.x} ${a.y} L ${b.x} ${b.y}"/>`;
-  }).join('')+nodes.map((n,i)=>treeNodeTier(i)===0?`<path class="sts-root-line arm-${armForBranch(treeNodeBranch(i))}" d="M ${center.x} ${center.y} L ${centers[i].x} ${centers[i].y}"/>`: '').join('');
+  }).join('')+nodes.map((n,i)=>treeNodeTier(i)===0&&shownNode(i)?`<path class="sts-root-line arm-${armForBranch(treeNodeBranch(i))}" d="M ${center.x} ${center.y} L ${centers[i].x} ${centers[i].y}"/>`: '').join('');
   $('sts-nodes').innerHTML=nodes.map((n,i)=>{
+    if(!shownNode(i)) return '';
     const branch=treeNodeBranch(i),tier=treeNodeTier(i),learned=treeNodeUnlocked(i),available=treeNodeCanLearn(i),selected=stsSelectedNode===i;
     const type=n[0]==='active'?'active':'passive',glyph=type==='active'?'✦':'◇';
     const state=learned?'learned':available?'available':'locked';
-    return `<button type="button" class="sts-node ${type} arm-${armForBranch(branch)} ${state} ${selected?'selected':''}" data-sts-node="${i}" style="left:${centers[i].x}px;top:${centers[i].y}px" aria-label="${n[1]} · ${learned?'Aprendida':available?'Disponível':'Bloqueada'}"><span class="sts-node-tier">${tier===treeNodesPerBranch()-1?'SUPREMA':`ETAPA ${tier+1}`}</span><span class="sts-node-gem">${glyph}</span><b>${n[1]}</b><small>${STS_BRANCHES()[branch]}</small><i>${learned?'✓':tier===treeNodesPerBranch()-1?'★':String(tier+1)}</i></button>`;
+    return `<button type="button" class="sts-node ${type} arm-${armForBranch(branch)} ${state} ${selected?'selected':''}" data-sts-node="${i}" style="left:${centers[i].x}px;top:${centers[i].y}px" aria-label="${n[1]} · ${learned?'Aprendida':available?'Disponível':'Bloqueada'}"><span class="sts-node-tier">${tier===treeSameType(i).length-1?'SUPREMA':`ETAPA ${tier+1}`}</span><span class="sts-node-gem">${glyph}</span><b>${n[1]}</b><small>${STS_BRANCHES()[branch]}</small><i>${learned?'✓':tier===treeSameType(i).length-1?'★':String(tier+1)}</i>${learned?`<i>${treeLevel(i)}</i>`:''}</button>`;
   }).join('');
   renderSkillTreeDetail();
 }
@@ -2015,12 +2108,13 @@ function renderSkillTreeDetail(){
   const el=$('sts-detail'),nodes=heroTree(),i=stsSelectedNode;
   if(i===null||!nodes[i]){el.innerHTML='<div class="sts-detail-seal">✧</div><small>SELECIONE UMA TÉCNICA</small><h3>Conheça seu caminho</h3><p>Toque em qualquer nó da árvore para ver seus efeitos, requisitos e custo de aprendizado.</p><div class="sts-detail-foot">As trilhas são exclusivas da classe e da especialização escolhida. Cada técnica exige a etapa anterior da mesma trilha.</div>';return;}
   const n=nodes[i],learned=treeNodeUnlocked(i),available=treeNodeCanLearn(i),req=treeNodePrerequisite(i),kind=n[0]==='active'?'HABILIDADE ATIVA':'HABILIDADE PASSIVA';
-  const reqText=req===null?'Raiz da trilha — sem pré-requisito':`Requer: ${nodes[req][1]} ${treeNodeUnlocked(req)?'✓':'· bloqueada'}`;
-  const canPay=(n[0]==='active'?(P.activeSkillPoints||0):(P.passiveSkillPoints||0))>=1;
-  const action=learned?(isTreeSkillEquipped(i)?'REMOVER DOS ATALHOS':'EQUIPAR NOS ATALHOS'):'APRENDER TÉCNICA';
-  const disabled=learned?false:(!available||!canPay);
-  el.innerHTML=`<div class="sts-detail-seal ${n[0]}">${n[0]==='active'?'✦':'◇'}</div><small>${kind} · ${STS_BRANCHES()[treeNodeBranch(i)].toUpperCase()} · ETAPA ${treeNodeTier(i)+1}</small><h3>${n[1]}</h3><p>${n[2]}</p><div class="sts-detail-meta"><div><span>Pré-requisito</span><b>${reqText}</b></div><div><span>Custo</span><b>${learned?'Aprendida':`1 ponto ${n[0]==='active'?'ativo':'passivo'}`}</b></div><div><span>Estado</span><b>${learned?'Desbloqueada':available?'Disponível':'Bloqueada'}</b></div></div><button type="button" class="sts-learn ${learned?'owned':''}" id="sts-learn" ${disabled?'disabled':''}>${action}</button>${!learned&&!available?'<small class="sts-warning">Desbloqueie a técnica anterior desta trilha.</small>':''}${!learned&&available&&!canPay?'<small class="sts-warning">Você não possui pontos suficientes desta categoria.</small>':''}`;
-  $('sts-learn').addEventListener('click',()=>{if(learned)toggleTreeSkill(i);else learnTreeNode(i);renderSkillTreeScreen();});
+  const lv=treeLevel(i), max=lv>=TREE_MAX_LEVEL;
+  const reqText=req===null?'Raiz da trilha':`${nodes[req][1]} no nível ${TREE_REQ_LEVEL} (atual: ${treeLevel(req)})`;
+  const canUp=!max && (learned||available) && treePoints(i)>0;
+  const power=l=>Math.round(treePowerAt(l)*100);
+  el.innerHTML=`<div class="sts-detail-seal ${n[0]}">${n[0]==='active'?'✦':'◇'}</div><small>${kind} · ${STS_BRANCHES()[treeNodeBranch(i)].toUpperCase()} · ETAPA ${treeNodeTier(i)+1}</small><h3>${n[1]}</h3><p>${n[2]}</p><div class="sts-detail-meta"><div><span>Nível</span><b>${lv}/${TREE_MAX_LEVEL}</b></div><div><span>Força do efeito</span><b>${learned?power(lv)+'%':'não aprendida'}${max?'':` → ${power(lv+1)}%`}</b></div><div><span>Pré-requisito</span><b>${reqText}</b></div><div><span>Custo por nível</span><b>1 ponto ${n[0]==='active'?'ativo':'passivo'}</b></div></div><button type="button" class="btn sm" id="sts-learn" ${canUp?'':'disabled'}>${max?'NÍVEL MÁXIMO':learned?'SUBIR NÍVEL':'APRENDER TÉCNICA'}</button>${learned?`<button type="button" class="btn ghost sm" id="sts-equip">${isTreeSkillEquipped(i)?'REMOVER DOS ATALHOS':'EQUIPAR NOS ATALHOS'}</button>`:''}`;
+  $('sts-learn').addEventListener('click',()=>{learnTreeNode(i);renderSkillTreeScreen();});
+  $('sts-equip')?.addEventListener('click',()=>{toggleTreeSkill(i);renderSkillTreeScreen();});
 }
 function openSkillTreeScreen(){
   if(!P)return;
@@ -2047,6 +2141,7 @@ function installSkillTreeScreen(){
   if(stsInstalled)return;stsInstalled=true;
   $('char')?.addEventListener('click',e=>{if(e.target.closest('#tree-open-full'))openSkillTreeScreen();});
   $('sts-close')?.addEventListener('click',closeSkillTreeScreen);
+  document.querySelectorAll('[data-sts-tab]').forEach(b=>b.addEventListener('click',()=>{stsTab=b.dataset.stsTab;stsSelectedNode=null;renderSkillTreeScreen();}));
   $('sts-zoom-in')?.addEventListener('click',()=>{stsScale=Math.min(1.55,stsScale+.1);applySkillTreeZoom();});
   $('sts-zoom-out')?.addEventListener('click',()=>{stsScale=Math.max(.65,stsScale-.1);applySkillTreeZoom();});
   $('sts-zoom-reset')?.addEventListener('click',()=>{stsScale=1;applySkillTreeZoom();$('sts-map-viewport').scrollTo({left:0,top:0,behavior:'smooth'});});
@@ -2075,22 +2170,27 @@ function toggleTreeSkill(i){
   if(G.invOpen)renderInv(); saveGame(true); refreshHUD(true); renderAbilityHotbar();
 }
 function learnTreeNode(i){
-  const n=heroTree()[i]; if(!n||treeNodeUnlocked(i))return;
-  if(!treeNodeCanLearn(i)){toast({name:'Trilha bloqueada',rarity:'Common',icon:'aura'},'Aprenda primeiro a técnica anterior desta ramificação.');return;}
+  const n=heroTree()[i]; if(!n) return;
+  const level=treeLevel(i);
+  if(level>=TREE_MAX_LEVEL) return;
+  if(!level && !treeNodeCanLearn(i)){toast({name:'Trilha bloqueada',rarity:'Common',icon:'aura'},`Leve a técnica anterior ao nível ${TREE_REQ_LEVEL}.`);return;}
   const pointKey=n[0]==='active'?'activeSkillPoints':'passiveSkillPoints';
-  if((P[pointKey]||0)<1)return;
-  P[pointKey]--; P.treeNodes=P.treeNodes||[]; P.treeNodes.push(treeNodeId(i));
-  P.equippedSkills=P.equippedSkills||[];
-  if(P.equippedSkills.length<6)P.equippedSkills.push(i);
-  syncLegacyEquippedAbility();
-  sound.levelS(); toast({name:n[1],rarity:'Epic',icon:'aura'},isTreeSkillEquipped(i)?'Habilidade aprendida e equipada.':'Habilidade aprendida.');
+  if((P[pointKey]||0)<1){toast({name:'Sem pontos',rarity:'Common',icon:'aura'},'Suba de nível para ganhar mais pontos.');return;}
+  P[pointKey]--; P.treeLevels=P.treeLevels||{}; P.treeLevels[treeNodeId(i)]=level+1;
+  if(!level){
+    P.treeNodes=P.treeNodes||[]; P.treeNodes.push(treeNodeId(i));
+    P.equippedSkills=P.equippedSkills||[];
+    if(P.equippedSkills.length<6)P.equippedSkills.push(i);
+    syncLegacyEquippedAbility();
+  }
+  sound.levelS(); toast({name:n[1],rarity:'Epic',icon:'aura'},level?`Subiu para o nível ${level+1}.`:'Habilidade aprendida.');
   if(G.invOpen)renderInv(); saveGame(true); refreshHUD(true); renderAbilityHotbar();
 }
 
 // Apenas passivas equipadas concedem seus modificadores.
 function treePassiveCount(kind){
   if(!P)return 0;const nodes=heroTree();let n=0;
-  (P.equippedSkills||[]).forEach(i=>{const x=nodes[i];if(x&&x[0]==='passive'&&x[3]===kind&&treeNodeUnlocked(i))n++;});return n;
+  (P.equippedSkills||[]).forEach(i=>{const x=nodes[i];if(x&&x[0]==='passive'&&x[3]===kind)n+=treePowerAt(treeLevel(i));});return n;
 }
 
 function useHeroAbility(slotIndex=0){
@@ -2100,6 +2200,7 @@ function useHeroAbility(slotIndex=0){
   if(idx==null)return;
   const n=heroTree()[idx]; if(!n||n[0]!=='active'||!treeNodeUnlocked(idx))return;
   if((P.abilityCd||0)>0)return;
+  if(n[3]==='x_active'){ useExtraSkill(idx,n); return; }
   const type=n[3], cost=type==='ritual'?0:22;
   if(type!=='ritual'&&P.mp<cost){toast({name:'Mana insuficiente',rarity:'Common',icon:'aura'},'A técnica precisa de '+cost+' de mana.');return;}
   if(type==='ritual')P.hp=Math.max(1,P.hp*.92); else P.mp-=cost;
@@ -2108,16 +2209,17 @@ function useHeroAbility(slotIndex=0){
   targets.sort((a,b)=>a.group.position.distanceTo(pos)-b.group.position.distanceTo(pos));
   spawnAbilityVFX(type,pos,targets);
   const mult=({execute:2.4,snipe:3.2,comet:2.8,smite:2.3,spear:2.1,void:2.6,ritual:3,eruption:2.5,rain:2.2,slam:1.9,prism:1.8,knives:1.7,gravity:1.4,mark:1.3,healburst:1.5})[type]||1.65;
-  if(['healburst','phoenix'].includes(type))P.hp=Math.min(P.maxHp,P.hp+(type==='phoenix'?.15:.28)*P.maxHp);
+  const power=treePowerAt(treeLevel(idx));
+  if(['healburst','phoenix'].includes(type))P.hp=Math.min(P.maxHp,P.hp+(type==='phoenix'?.15:.28)*power*P.maxHp);
   if(['wall','bastion','veil','blood','frenzy','phoenix','charge'].includes(type))
-    P.buffs.push({name:n[1],icon:'aura',t:type==='wall'?6:5,damage:['frenzy','phoenix','blood'].includes(type)?1.3:1,defense:['wall','bastion','veil','charge'].includes(type)?.55:1});
+    P.buffs.push({name:n[1],icon:'aura',t:(type==='wall'?6:5)*power,damage:['frenzy','phoenix','blood'].includes(type)?1.3:1,defense:['wall','bastion','veil','charge'].includes(type)?.55:1});
   const maxTargets=['knives'].includes(type)?5:['execute','snipe','comet','mark'].includes(type)?1:8;
   targets.slice(0,maxTargets).forEach(e=>{
     const magical=['smite','spear','void','comet','ritual','eruption'].includes(type);
-    const dmg=Math.max(1,Math.round((magical?getMagicAtk():getAtk())*mult));
+    const dmg=Math.max(1,Math.round((magical?getMagicAtk():getAtk())*mult*power));
     applyDamageToEnemy(e,dmg,false,e.group.position.clone().add(new THREE.Vector3(0,1,0)));
   });
-  P.abilityCd=['healburst','phoenix'].includes(type)?24:['execute','snipe'].includes(type)?16:20;
+  P.abilityCd=(['healburst','phoenix'].includes(type)?24:['execute','snipe'].includes(type)?16:20)*(1-Math.min(.4,xp('x_cdr')*.03));
   toast({name:n[1],rarity:'Epic',icon:'aura'},targets.length?`${Math.min(targets.length,maxTargets)} alvo(s) atingido(s).`:'Técnica ativada.');
   refreshHUD(true); saveGame(true);
 }
@@ -2320,7 +2422,7 @@ Object.assign(ITEMS,{
 const BAG_MAX = 24;
 const RARE_MINLV = {Rare:3, Epic:6, Legendary:10};
 function luckLvl(){ return (P && P.skills && P.skills.luck) || 0; }
-function luckMul(){ return 1 + luckLvl()*0.12; }
+function luckMul(){ return 1 + luckLvl()*0.12 + xp('x_luck')*0.06; }
 function rollLoot(lvl, boss=false, rnd=Math.random){
   const L=luckMul(), b=boss?2.5:1, eff=boss?lvl+4:lvl;
   const w={Common:50, Uncommon:18, Rare:(3+lvl*0.55)*L, Epic:(0.5+lvl*0.25)*L*b, Legendary:(0.05+lvl*0.08)*L*b};
@@ -2769,7 +2871,7 @@ function newPlayer(clsId = selectedClass, modelId = null){
 	lvl:1, xp:0,
 	gold:cls.gold,
 	baseAtk:cls.atk, baseMagicAtk:cls.mAtk||8, baseDef:cls.def, baseCrit:cls.crit,
-	skillPoints: 3, activeSkillPoints: 1, passiveSkillPoints: 1, treeNodes: [], equippedSkills: [], equippedAbility: null, abilityCd: 0,
+	skillPoints: 3, activeSkillPoints: 1, passiveSkillPoints: 1, treeNodes: [], treeLevels: {}, equippedSkills: [], equippedAbility: null, abilityCd: 0,
 	skills: { dex: 0, vit: 0, int: 0, sta: 0, luck: 0, str: 0, fury: 0, agi: 0, res: 0, vamp: 0, reg: 0, hunt: 0, wis: 0 },
 	equip:eq,
 	bag:[Object.assign(makeItem('c_potion'),{count:2}), Object.assign(makeItem('c_bread'),{count:2}), Object.assign(makeItem('c_water'),{count:2})],
@@ -2852,7 +2954,7 @@ function saveGame(silent=false){
 		st: P.st, maxSt: P.maxSt,
 		lvl: P.lvl, xp: P.xp, gold: P.gold,
 		baseAtk: P.baseAtk, baseMagicAtk: P.baseMagicAtk, baseDef: P.baseDef, baseCrit: P.baseCrit,
-		skillPoints: P.skillPoints, activeSkillPoints:P.activeSkillPoints||0, passiveSkillPoints:P.passiveSkillPoints||0, treeNodes:P.treeNodes||[], equippedSkills:P.equippedSkills||[], equippedAbility:P.equippedAbility,
+		skillPoints: P.skillPoints, activeSkillPoints:P.activeSkillPoints||0, passiveSkillPoints:P.passiveSkillPoints||0, treeNodes:P.treeNodes||[], treeLevels:P.treeLevels||{}, equippedSkills:P.equippedSkills||[], equippedAbility:P.equippedAbility,
 		shards: P.shards || 0,
 		skills: Object.assign({}, P.skills),
 		pos: {x: savePos.x, z: savePos.z},
@@ -2902,18 +3004,18 @@ const sumStat = k => { let v=0; for(const s of EQUIP_SLOTS){ const it=P.equip[s]
 const CLASS_DMG_MULT = 0.75; // dano de todas as classes (1 = valor antigo)
 // Atributos distribuídos pelo jogador (pontos de habilidade)
 const skv = k => (P && P.skills && P.skills[k]) || 0;
-const getAtk = () => Math.round((P.baseAtk + sumStat('atk') + skv('str')*4) * (1 + skv('str')*0.03) * CLASS_DMG_MULT * (1 + treePassiveCount('damage')*0.03));
-const getMagicAtk = () => Math.round(((P.baseMagicAtk || 8) + sumStat('mAtk')) * (1 + skv('int')*0.02) * CLASS_DMG_MULT * (1 + treePassiveCount('damage')*0.03));
-const getDef = () => Math.round((P.baseDef + sumStat('def') + skv('res')*3) * (1 + treePassiveCount('armor')*0.03));
-const getCrit = () => Math.min(75, Math.round((P.baseCrit + sumStat('crit') + treePassiveCount('crit')*1.5)*10)/10);
-const getLife = () => Math.round((sumStat('life') + skv('vamp')*1.5 + treePassiveCount('lifeSteal')*0.8)*10)/10;
-const critMult = () => 1.75 + skv('fury')*0.12;                  // Fúria: dano crítico
-const atkSpeedMult = () => 1 + skv('agi')*0.04 + sumStat('aspd')/100 + treePassiveCount('speed')*0.02;                  // Agilidade: velocidade de ataque
-const moveSpeedMult = () => 1 + Math.min(0.6, skv('agi')*0.025 + sumStat('spd')/100 + treePassiveCount('move')*0.02); // Agilidade + maestria
-const dmgReduction = () => Math.min(0.55, skv('res')*0.02 + treePassiveCount('reduction')*0.02);      // Resistência + maestria
-const hpRegen = () => skv('reg')*0.7 + skv('vit')*0.05 + treePassiveCount('regen')*0.35; // Regeneração + maestria
-const eliteDmgMult = () => 1 + skv('hunt')*0.08;                 // Caçador: dano contra elites e chefes
-const xpMult = () => 1 + skv('wis')*0.05;                        // Sabedoria: experiência ganha
+const getAtk = () => Math.round((P.baseAtk + sumStat('atk') + skv('str')*4) * (1 + skv('str')*0.03) * CLASS_DMG_MULT * (1 + treePassiveCount('damage')*0.03 + xp('x_atk')*0.04));
+const getMagicAtk = () => Math.round(((P.baseMagicAtk || 8) + sumStat('mAtk')) * (1 + skv('int')*0.02) * CLASS_DMG_MULT * (1 + treePassiveCount('damage')*0.03 + xp('x_matk')*0.04));
+const getDef = () => Math.round((P.baseDef + sumStat('def') + skv('res')*3) * (1 + treePassiveCount('armor')*0.03 + xp('x_def')*0.04));
+const getCrit = () => Math.min(75, Math.round((P.baseCrit + sumStat('crit') + treePassiveCount('crit')*1.5 + xp('x_crit')*2)*10)/10);
+const getLife = () => Math.round((sumStat('life') + skv('vamp')*1.5 + treePassiveCount('lifeSteal')*0.8 + xp('x_life'))*10)/10;
+const critMult = () => 1.75 + skv('fury')*0.12 + xp('x_critdmg')*0.06;                  // Fúria: dano crítico
+const atkSpeedMult = () => 1 + skv('agi')*0.04 + sumStat('aspd')/100 + treePassiveCount('speed')*0.02 + xp('x_aspd')*0.03;                  // Agilidade: velocidade de ataque
+const moveSpeedMult = () => 1 + Math.min(0.6, skv('agi')*0.025 + sumStat('spd')/100 + treePassiveCount('move')*0.02 + xp('x_move')*0.03); // Agilidade + maestria
+const dmgReduction = () => Math.min(0.55, skv('res')*0.02 + treePassiveCount('reduction')*0.02 + xp('x_dr')*0.02);      // Resistência + maestria
+const hpRegen = () => skv('reg')*0.7 + skv('vit')*0.05 + treePassiveCount('regen')*0.35 + xp('x_regen')*0.6; // Regeneração + maestria
+const eliteDmgMult = () => 1 + skv('hunt')*0.08 + xp('x_elite')*0.05;                 // Caçador: dano contra elites e chefes
+const xpMult = () => 1 + skv('wis')*0.05 + xp('x_xp')*0.04;                        // Sabedoria: experiência ganha
 // Experiência por nível: os 5 primeiros continuam rápidos; depois cada nível pede 11% a mais (composto)
 // Sem limite de nível: até o 50 a curva cresce rápido; depois cresce de forma contínua (quadrática), nunca trava.
 const xpNeedAt = L => { const base = 40 + L*35; if(L <= 5) return base; if(L <= 50) return Math.round(base * Math.pow(1.11, L - 5) / 5) * 5; return Math.round(xpNeedAt(50) * Math.pow(L/50, 2.2) / 5) * 5; };
@@ -8117,15 +8219,15 @@ function applyDamageToEnemy(e, dmg, crit, hitPos, fromRemote=false, attackerId=n
   if(!fromRemote){
     const learned=(P.treeNodes||[]).map(id=>heroTree().find((n,i)=>id===treeNodeId(i))).filter(Boolean);
     const passives=learned.filter(n=>n[0]==='passive').map(n=>n[3]);
-    if(passives.includes('magic') && ['arcanist','mage'].includes(P.cls))dmg=Math.round(dmg*1.12);
-    if(passives.includes('low')&&P.hp<P.maxHp*.5)dmg=Math.round(dmg*1.10);
-    if(passives.includes('boss')&&(e.boss||e.elite))dmg=Math.round(dmg*1.15);
-    if(passives.includes('aim')&&e.hp>=e.maxHp)dmg=Math.round(dmg*1.18);
-    if(passives.includes('execute')&&e.hp<e.maxHp*.35)dmg=Math.round(dmg*1.12);
-    if(passives.includes('heavy')&&P.swing>0.2)dmg=Math.round(dmg*1.12);
-    if(passives.includes('burn')||passives.includes('bleed')||passives.includes('poison'))dmg=Math.round(dmg*1.05);
-    if(passives.includes('crit')||passives.includes('critburn'))dmg=Math.round(dmg*1.04);
-    if(passives.includes('ambush')&&e.hp>=e.maxHp)dmg=Math.round(dmg*1.20);
+    if(passives.includes('magic') && ['arcanist','mage'].includes(P.cls))dmg=Math.round(dmg*(1+0.12*treePassivePower('magic')));
+    if(passives.includes('low')&&P.hp<P.maxHp*.5)dmg=Math.round(dmg*(1+0.1*treePassivePower('low')));
+    if(passives.includes('boss')&&(e.boss||e.elite))dmg=Math.round(dmg*(1+0.15*treePassivePower('boss')));
+    if(passives.includes('aim')&&e.hp>=e.maxHp)dmg=Math.round(dmg*(1+0.18*treePassivePower('aim')));
+    if(passives.includes('execute')&&e.hp<e.maxHp*.35)dmg=Math.round(dmg*(1+0.12*treePassivePower('execute')));
+    if(passives.includes('heavy')&&P.swing>0.2)dmg=Math.round(dmg*(1+0.12*treePassivePower('heavy')));
+    if(passives.includes('burn')||passives.includes('bleed')||passives.includes('poison'))dmg=Math.round(dmg*(1+.05*treePassivePower('burn','bleed','poison')));
+    if(passives.includes('crit')||passives.includes('critburn'))dmg=Math.round(dmg*(1+.04*treePassivePower('crit','critburn')));
+    if(passives.includes('ambush')&&e.hp>=e.maxHp)dmg=Math.round(dmg*(1+0.2*treePassivePower('ambush')));
     if(passives.length && P.pos && Math.random()<.34)spawnPassiveVFX(P.pos,passives);
   }
   if(!fromRemote && (e.boss || e.elite || /_dgboss$/.test(e.uid||''))) dmg = Math.round(dmg * eliteDmgMult());
@@ -8142,6 +8244,7 @@ function applyDamageToEnemy(e, dmg, crit, hitPos, fromRemote=false, attackerId=n
   }
 
   if(e.affix && e.affix.stone) dmg = Math.max(1, Math.round(dmg * 0.6));   // Pele de Pedra
+  if(!fromRemote) dmg=Math.round(dmg*(1+(e.hp<e.maxHp*.35?xp('x_finish')*.08:0)+(e.hp>=e.maxHp?xp('x_opener')*.08:0)+(P.hp<P.maxHp*.5?xp('x_fury')*.08:0)));
   dmg=Math.round(dmg*(P.buffs||[]).reduce((m,b)=>m*(b.damage||1),1)); e.hp -= dmg; e.hitFlash = 0.16; e.aggro = true;
   if(!fromRemote){
 	const life = getLife();
@@ -8168,8 +8271,8 @@ function grantKillRewards(e){
   advanceQuestProgress('kill', 1);
   gainXp(e.xp || Math.round(10 + (e.lvl||1)*4));
 
-  const goldGain = e.gold || (10 + Math.floor(Math.random()*12));
-  P.gold += goldGain;
+  let goldGain = e.gold || (10 + Math.floor(Math.random()*12));
+  goldGain=Math.round(goldGain*(1+xp('x_gold')*0.06)); P.gold += goldGain;
   sound.coinS();
   toast({name:`+${goldGain} Ouro`, rarity:'Common', icon:'coin'}, `Saqueado de ${e.name}`);
   syncGoldQuests();
@@ -8276,8 +8379,8 @@ function hurtPlayer(raw, fromPos){
 	}
   }
   const treePassives=(heroTree()||[]).filter((n,i)=>n[0]==='passive'&&treeNodeUnlocked(i)).map(n=>n[3]);
-  if(treePassives.includes('guard')||treePassives.includes('resist')||treePassives.includes('aura'))dmg=Math.round(dmg*.92);
-  if(treePassives.includes('boss')&&G.bossEnraged)dmg=Math.round(dmg*.92);
+  if(treePassives.includes('guard')||treePassives.includes('resist')||treePassives.includes('aura'))dmg=Math.round(dmg*(1-.08*treePassivePower('guard','resist','aura')));
+  if(treePassives.includes('boss')&&G.bossEnraged)dmg=Math.round(dmg*(1-.08*treePassivePower('boss')));
   if(P.buffs) dmg=Math.round(dmg*(P.buffs.reduce((m,b)=>m*(b.defense||1),1)));
   P.hp = Math.max(0, P.hp - dmg);
   P.invuln = 0.42; P.dodgeSafe = false; G.shake = Math.max(G.shake, 0.28);
@@ -9187,9 +9290,9 @@ function renderInv(){
   });
   $('char').querySelectorAll('[data-tree-node]').forEach(btn => btn.addEventListener('click',()=>{
     const i=Number(btn.dataset.treeNode);
-    if(treeNodeUnlocked(i)) toggleTreeSkill(i);
-    else learnTreeNode(i);
+    learnTreeNode(i);
   }));
+  $('char').querySelectorAll('[data-tree-equip]').forEach(btn => btn.addEventListener('click',()=>toggleTreeSkill(Number(btn.dataset.treeEquip))));
   installSkillTreeScreen();
 }
 
@@ -9550,7 +9653,8 @@ function startGame(fromSaveData=null){
 	P.shards = Number(sp.shards) || 0;
 	P.skills = Object.assign({ dex: 0, vit: 0, int: 0, sta: 0, luck: 0, str: 0, fury: 0, agi: 0, res: 0, vamp: 0, reg: 0, hunt: 0, wis: 0 }, sp.skills || {});
 	P.treeNodes = Array.isArray(sp.treeNodes) ? sp.treeNodes : [];
-    P.equippedSkills = Array.isArray(sp.equippedSkills) ? sp.equippedSkills.filter(i=>Number.isInteger(i)&&i>=0&&i<32).slice(0,6) : [];
+	P.treeLevels = Object.assign({}, sp.treeLevels || {});
+    P.equippedSkills = Array.isArray(sp.equippedSkills) ? sp.equippedSkills.filter(i=>Number.isInteger(i)&&i>=0&&i<67).slice(0,6) : [];
     P.equippedAbility = Number.isInteger(sp.equippedAbility) ? sp.equippedAbility : null;
     if(!P.equippedSkills.length && P.equippedAbility!==null && P.treeNodes.includes(`${P.cls}:${P.modelId}:${P.equippedAbility}`)) P.equippedSkills=[P.equippedAbility];
     P.abilityCd = 0;
@@ -9787,14 +9891,15 @@ function updatePlayer(dt){
 
   const survivalFactor=1;
   const learnedPassives=(P.equippedSkills||[]).map(i=>heroTree()[i]).filter(n=>n&&n[0]==='passive').map(n=>n[3]);
-  const manaBonus=learnedPassives.includes('mana')||learnedPassives.includes('regen')?.25:0;
-  P.mp = Math.min(P.maxMp, P.mp + (5.5 + (P.skills.int||0)*1.2 + (learnedPassives.includes('regen')?1.2:0))* (1+manaBonus)*dt*survivalFactor);
-  if(learnedPassives.includes('regen')&&P.hp>0&&P.hp<P.maxHp)P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.008*dt);
+  const manaBonus=learnedPassives.includes('mana')||learnedPassives.includes('regen')?.25*treePassivePower('mana','regen'):0;
+  P.mp = Math.min(P.maxMp, P.mp + (5.5 + (P.skills.int||0)*1.2 + (learnedPassives.includes('regen')?1.2*treePassivePower('regen'):0))* (1+manaBonus)*dt*survivalFactor);
+  if(learnedPassives.includes('regen')&&P.hp>0&&P.hp<P.maxHp)P.hp=Math.min(P.maxHp,P.hp+P.maxHp*.008*treePassivePower('regen')*dt);
 
+  P.mp = Math.min(P.maxMp, P.mp + xp('x_mpreg')*0.8*dt);
   if(hpRegen() > 0 && P.hp > 0 && P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + hpRegen()*dt*survivalFactor);
   if(P.regenDelay<=0){
 	const rate = P.blocking ? 22 : 44;
-	P.st = Math.min(P.maxSt, P.st + rate*dt*survivalFactor);
+	P.st = Math.min(P.maxSt, P.st + rate*(1+xp('x_streg')*0.08)*dt*survivalFactor);
   }
   P.hpGhost += (P.hp - P.hpGhost)*Math.min(1,dt*6);
 
@@ -13545,6 +13650,243 @@ setInterval(()=>{ if(!document.hidden) check(); },5*60*1000);
 setInterval(()=>{ if(pending && auto() && !document.hidden) offer(); },4000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(); });
 addEventListener('online',()=>check());
+})();
+</script>
+<script>
+/* =================== BACKUP DE SAVE =================== */
+(()=>{
+const KEEP=3, GAP=10*60*1000;
+const bakKey=n=>slotKey(n)+'_bak';
+const valid=d=>!!(d && d.v===10 && d.player && typeof d.player==='object');
+const history=n=>{ try{ const a=JSON.parse(localStorage.getItem(bakKey(n))||'[]'); return Array.isArray(a)?a.filter(valid):[]; }catch(e){ return []; } };
+// guarda o save atual do espaço antes que ele seja substituído ou apagado
+function snapshot(n,force){
+  const d=loadSaveData(n); if(!d) return true;
+  const h=history(n);
+  if(h[0] && (h[0].savedAt===d.savedAt || (!force && d.savedAt-h[0].savedAt<GAP))) return true;
+  h.unshift(d);
+  try{ localStorage.setItem(bakKey(n),JSON.stringify(h.slice(0,KEEP))); return true; }catch(e){ return false; }
+}
+const _save=window.saveGame;
+window.saveGame=function(silent){
+  if(P && G.slot){
+    const d=loadSaveData(G.slot);
+    // outro herói ou nível menor no mesmo espaço: guarda a cópia na hora
+    if(d) snapshot(G.slot, d.player.cls!==P.cls || (d.player.name||'')!==(P.name||'') || d.player.lvl>P.lvl);
+  }
+  return _save.apply(this,arguments);
+};
+$('slots-list').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');
+  if(del && slotArmed==='del'+del.dataset.del) snapshot(Number(del.dataset.del),true);
+},true);
+
+const status=t=>{ $('bk-status').textContent=t; };
+const blocked=()=>{ if(!G.playing) return false; status('Volte ao Menu Principal antes de importar ou restaurar.'); return true; };
+function refresh(){ initSlot(); updateSaveBanner(); }
+const label=(n,d)=>{ const h=slotInfo(d); return `<span><b>Espaço ${n}: ${h.who} · Nv.${h.lvl}</b><small>${h.where}</small><small>${h.when}</small></span>`; };
+
+$('bk-export').addEventListener('click',()=>{
+  if(G.playing) saveGame(true);
+  const slots={};
+  for(const n of slotList()){ const d=loadSaveData(n); if(d) slots[n]=d; }
+  const total=Object.keys(slots).length;
+  if(!total){ status('Ainda não há nenhum save para exportar.'); return; }
+  const url=URL.createObjectURL(new Blob([JSON.stringify({app:'eldora',type:'backup',version:1,date:Date.now(),slots})],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url; a.download=`eldora-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  status(`Backup com ${total} personagem(ns) gerado. Confira seus downloads.`);
+});
+$('bk-import').addEventListener('click',()=>{ if(!blocked()) $('bk-file').click(); });
+$('bk-file').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value='';
+  if(!file || blocked()) return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.app!=='eldora' || !data.slots) throw 0;
+    const list=slotList().filter(n=>valid(data.slots[n]));
+    if(!list.length) throw 0;
+    if(!confirm(`Importar ${list.length} personagem(ns)? Os espaços ${list.join(', ')} serão substituídos.`)) return;
+    for(const n of list){
+      if(!snapshot(n,true)) throw new Error('quota');
+      localStorage.setItem(slotKey(n),JSON.stringify(data.slots[n]));
+    }
+    refresh(); status(`Importado nos espaços ${list.join(', ')}.`);
+  }catch(err){ status(err && err.message==='quota' ? 'Sem espaço no navegador para concluir a importação.' : 'Esse arquivo não é um backup válido do Eldora.'); }
+});
+function renderList(){
+  const rows=slotList().flatMap(n=>history(n).map((d,i)=>`<button type="button" class="chap-item" data-slot="${n}" data-i="${i}">${label(n,d)}<em>Restaurar</em></button>`));
+  $('bk-list').innerHTML=rows.join('') || '<small>Nenhuma cópia ainda. Elas são criadas conforme você joga.</small>';
+}
+$('bk-history').addEventListener('click',()=>{ const l=$('bk-list'); l.hidden=!l.hidden; if(!l.hidden) renderList(); });
+$('bk-list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-slot]'); if(!b || blocked()) return;
+  const n=Number(b.dataset.slot), d=history(n)[Number(b.dataset.i)];
+  if(!d || !confirm(`Restaurar esta cópia no espaço ${n}?`)) return;
+  if(!snapshot(n,true)){ status('Sem espaço no navegador para restaurar.'); return; }
+  try{ localStorage.setItem(slotKey(n),JSON.stringify(d)); refresh(); renderList(); status(`Cópia restaurada no espaço ${n}.`); }
+  catch(err){ status('Não foi possível restaurar.'); }
+});
+})();
+
+/* =================== CONTROLE (GAMEPAD) =================== */
+(()=>{
+if(!navigator.getGamepads) return;
+const DEAD=.2;
+let prev=[], moving=false, blocking=false, sprint=false, navAt=0, last=0;
+// comando: [nome, botão padrão]
+const ACTIONS={attack:['Atacar',2],attack2:['Atacar (2º botão)',7],heavy:['Ataque forte',3],dodge:['Esquivar',1],jump:['Pular',0],block:['Defender',4],interact:['Interagir',5],skills:['Habilidades (segurar)',6],potion:['Elixir',12],mount:['Montaria',13],sprint:['Correr',10],crouch:['Agachar',11],inventory:['Inventário',8],pause:['Pausa',9]};
+const NAMES=['A','B','X','Y','LB','RB','LT','RT','Select','Start','L3','R3','Direcional cima','Direcional baixo','Direcional esquerda','Direcional direita'];
+const MAP_KEY='eldora_gamepad_map';
+const defaults=()=>Object.fromEntries(Object.entries(ACTIONS).map(([k,v])=>[k,v[1]]));
+let map=defaults(), capture=null;
+try{ const m=JSON.parse(localStorage.getItem(MAP_KEY)||'{}'); for(const k in map) if(Number.isInteger(m[k]) && m[k]>=0 && m[k]<NAMES.length) map[k]=m[k]; }catch(e){}
+if(new Set(Object.values(map)).size!==Object.keys(map).length) map=defaults();
+function renderMap(){
+  $('gp-map').innerHTML=Object.entries(ACTIONS).map(([k,v])=>`<button type="button" class="chap-item" data-act="${k}" style="min-height:44px"><span><b>${v[0]}</b></span><em>${capture?.act===k?'Aperte um botão…':NAMES[map[k]]}</em></button>`).join('');
+}
+function saveMap(){ try{ localStorage.setItem(MAP_KEY,JSON.stringify(map)); }catch(e){} }
+function endCapture(msg){ const act=capture.act; capture=null; renderMap(); $('gp-status').textContent=msg; const el=$('gp-map').querySelector(`[data-act="${act}"]`); if(document.querySelector('.gp-focus') || padUsed) focus(el); }
+let padUsed=false;
+$('gp-map').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b || capture) return;
+  if(![...navigator.getGamepads()].some(p=>p && p.connected)){ $('gp-status').textContent='Conecte o controle e aperte qualquer botão.'; return; }
+  padUsed=!!document.querySelector('.gp-focus');
+  capture={act:b.dataset.act, ready:false, until:performance.now()+6000};
+  renderMap(); $('gp-status').textContent='Aperte o novo botão (cancela em 6 segundos).';
+});
+$('gp-reset').addEventListener('click',()=>{ capture=null; map=defaults(); saveMap(); renderMap(); $('gp-status').textContent='Botões restaurados.'; });
+renderMap();
+
+const style=document.createElement('style');
+style.textContent='.gp-focus{outline:3px solid #f0d58c!important;outline-offset:2px}';
+document.head.appendChild(style);
+
+const shown=el=>{ if(!el || !el.getClientRects().length) return false; const c=getComputedStyle(el); return c.visibility!=='hidden' && c.pointerEvents!=='none' && c.opacity!=='0'; };
+// telas em ordem de prioridade: a primeira visível recebe o controle
+const LAYERS=['coop-modal','slots','chap','skill-tree-screen','chestui','shop','inv','overlay','splash','dialog-choices'];
+const layer=()=>LAYERS.map(id=>$(id)).find(el=>shown(el) && (el.id!=='dialog-choices' || el.children.length));
+const items=root=>[...root.querySelectorAll('button,input:not([type=hidden]):not([type=file]),select,[tabindex="0"]')].filter(el=>!el.disabled && shown(el));
+
+function focus(el){
+  document.querySelector('.gp-focus')?.classList.remove('gp-focus');
+  if(!el) return;
+  el.classList.add('gp-focus'); el.focus({preventScroll:true}); el.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function move(root,cur,dx,dy){
+  if(!cur){ focus(items(root)[0]); return; }
+  if(dx && cur.type==='range'){ dx>0?cur.stepUp():cur.stepDown(); cur.dispatchEvent(new Event('input',{bubbles:true})); cur.dispatchEvent(new Event('change',{bubbles:true})); return; }
+  if(dx && cur.tagName==='SELECT'){ cur.selectedIndex=Math.max(0,Math.min(cur.options.length-1,cur.selectedIndex+dx)); cur.dispatchEvent(new Event('change',{bubbles:true})); return; }
+  const a=cur.getBoundingClientRect(); let best=null, score=Infinity;
+  for(const el of items(root)){
+    if(el===cur) continue;
+    const b=el.getBoundingClientRect();
+    const x=b.x+b.width/2-a.x-a.width/2, y=b.y+b.height/2-a.y-a.height/2;
+    const ahead=x*dx+y*dy; if(ahead<=1) continue;
+    const s=ahead+2.5*Math.abs(x*dy-y*dx);
+    if(s<score){ score=s; best=el; }
+  }
+  if(best) focus(best);
+}
+function back(root){
+  const id=root.id;
+  if(id==='shop' || id==='chestui') closeShop();
+  else if(id==='inv') toggleInv(false);
+  else if(id==='dialog-choices') hideDialog();
+  else if(id==='overlay' && G.playing && G.paused && !G.inSettings) setPaused(false);
+  else {
+    const b=['#slots-close','#chap-close','#sts-close','#back-step-btn','[data-close]','[data-cl]','.x'].map(q=>root.querySelector(q)).find(shown);
+    b?.click();
+  }
+}
+function release(){
+  if(moving){ G.joy.x=G.joy.y=0; moving=false; }
+  if(blocking){ if(P) P.blocking=false; blocking=false; }
+  if(sprint){ G.keys['shift']=false; sprint=false; }
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  const pad=[...navigator.getGamepads()].find(p=>p && p.connected && p.mapping==='standard') || [...navigator.getGamepads()].find(p=>p && p.connected);
+  if(!pad || document.hidden){ release(); prev=[]; return; }
+  const down=pad.buttons.map(b=>b.pressed || b.value>.5);
+  const hit=i=>down[i] && !prev[i];
+  const [lx=0,ly=0,,ry=0]=pad.axes;
+  if(down.some((v,i)=>v && !prev[i])) sound.init();
+  if(capture){
+    release();
+    if(!shown($('gp-map')) || now>capture.until) endCapture('Alteração cancelada.');
+    else if(!capture.ready) capture.ready=!down.some(Boolean); // espera soltar o botão que abriu a captura
+    else {
+      const i=down.findIndex((v,i)=>v && i<NAMES.length);
+      if(i>=0){
+        const act=capture.act, old=map[act], other=Object.keys(map).find(k=>k!==act && map[k]===i);
+        if(other) map[other]=old;
+        map[act]=i; saveMap();
+        endCapture(other?`${ACTIONS[other][0]} passou para ${NAMES[old]}.`:'Botão alterado.');
+      }
+    }
+    prev=down; return;
+  }
+  const root=layer();
+
+  if(root){
+    release();
+    let cur=document.querySelector('.gp-focus');
+    if(cur && (!root.contains(cur) || !shown(cur))) cur=null;
+    const dx=(down[15]||lx>.6?1:0)-(down[14]||lx<-.6?1:0), dy=(down[13]||ly>.6?1:0)-(down[12]||ly<-.6?1:0);
+    if((dx||dy) && now>navAt){ move(root,cur,dx,dx?0:dy); navAt=now+200; }
+    else if(!dx && !dy) navAt=0;
+    if(hit(0)){ if(cur) cur.click(); else focus(items(root)[0]); }
+    if(hit(1)) back(root);
+    if(root.id==='inv'){
+      if(hit(map.inventory) && map.inventory>1) toggleInv(false);
+      if(hit(4)||hit(5)){ const t=[...root.querySelectorAll('.tab')], i=t.findIndex(x=>x.classList.contains('on')); t[(i+1)%t.length]?.click(); }
+    }
+    if(hit(map.pause) && map.pause>1 && root.id==='overlay' && G.playing && !G.over) setPaused(false);
+    if(Math.abs(ry)>DEAD){
+      let el=cur||items(root)[0];
+      while(el && el!==document.body && !(el.scrollHeight>el.clientHeight+2 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el=el.parentElement;
+      if(el) el.scrollTop+=ry*700*dt;
+    }
+  } else if(G.playing && !G.paused && !G.over && P){
+    const f=document.querySelector('.gp-focus');
+    if(f){ f.classList.remove('gp-focus'); f.blur(); }
+    const mag=Math.hypot(lx,ly);
+    if(mag>DEAD && G.joy.id===null){ const k=Math.min(1,(mag-DEAD)/(1-DEAD))/mag; G.joy.x=lx*k; G.joy.y=ly*k; moving=true; }
+    else if(moving){ G.joy.x=G.joy.y=0; moving=false; }
+    const held=k=>down[map[k]], tap=k=>hit(map[k]);
+    if(tap('sprint')) sprint=true;
+    if(sprint){ G.keys['shift']=mag>DEAD; if(mag<=DEAD) sprint=false; }
+    if(held('block')){ P.blocking=true; blocking=true; } else if(blocking){ P.blocking=false; blocking=false; }
+    const combo=held('skills'), SKILL=[2,3,1,0,5,7];
+    if(combo) SKILL.forEach((btn,i)=>{ if(hit(btn)) useHeroAbility(i); });
+    // com Habilidades seguro, os botões de habilidade não executam o comando normal
+    const free=k=>!(combo && SKILL.includes(map[k]));
+    const atk=['attack','attack2'].filter(k=>free(k) && held(k));
+    if(atk.length && P.atkCd<=0 && (atk.some(tap) || P.st>=16)) tryAttack();
+    const run=(k,fn)=>{ if(free(k) && tap(k)) fn(); };
+    run('heavy',()=>tryAttack(true));
+    run('dodge',tryDodge);
+    run('jump',tryJump);
+    run('interact',interact);
+    run('potion',usePotion);
+    run('mount',toggleMount);
+    run('crouch',()=>{ if(!P.mounted) P.crouching=!P.crouching; });
+    run('inventory',toggleInv);
+    run('pause',()=>setPaused(true));
+    if(Math.abs(ry)>DEAD){
+      ISO.dist=THREE.MathUtils.clamp(ISO.dist+ry*12*dt,ISO.min,ISO.max);
+      try{ localStorage.setItem('eldoria_iso_zoom',String(ISO.dist)); }catch(e){}
+    }
+  } else release();
+  prev=down;
+}
+requestAnimationFrame(frame);
+addEventListener('gamepadconnected',()=>toast({name:'Controle conectado', rarity:'Rare', icon:'aura'}, 'Veja os botões em Opções.'));
 })();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e=>console.warn('[sw]',e));</script>
