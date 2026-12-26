@@ -1255,7 +1255,12 @@ https://kenney.nl/support
 		</button>
 	  </div>
 
-	  <div class="mp-grid">
+	  <div class="mp-field" style="margin-bottom:10px">
+<label for="mp-save-select">Herói para o co-op</label>
+<select id="mp-save-select" class="mp-input" style="width:100%"></select>
+<small id="mp-save-hint"></small>
+</div>
+<div class="mp-grid">
 		<div class="mp-field">
 		  <label for="mp-player-name">Seu Nome de Herói</label>
 		  <input id="mp-player-name" class="mp-input" type="text" maxlength="16" placeholder="Ex: Arthur">
@@ -2965,7 +2970,13 @@ function saveGame(silent=false){
 		food: P.food, water: P.water
 	  }
 	};
-	localStorage.setItem(slotKey(G.slot), JSON.stringify(data));
+	if(MP.mode === 'client' && MP.linked) G.guestWorld = true;
+if(G.guestWorld && G.worldBase){
+const b = G.worldBase;
+for(const k of ['stageIdx','maxStage','dayTime','openedChests','chestData','giftedAllies','questState','story']) data[k] = b[k];
+data.player.pos = b.player.pos; data.player.yaw = b.player.yaw;
+}
+localStorage.setItem(slotKey(G.slot), JSON.stringify(data));
 	updateSaveBanner();
 	if(!silent) toast({name:'Jogo Salvo', rarity:'Rare', icon:'aura'}, `Espaço ${G.slot} · ${LEVELS[G.stageIdx].name} · Nível ${P.lvl}`);
 	return true;
@@ -3534,6 +3545,7 @@ function mpMarkLinked(hostName){
   if(MP.welcomeTimer){ clearInterval(MP.welcomeTimer); MP.welcomeTimer = null; }
   if(MP.linked){ MP.peerReady = true; mpUpdateUI(); return; }
   MP.linked = true;
+G.guestWorld = true;
   MP.peerReady = true;
   if(MP.joinTimer){ clearTimeout(MP.joinTimer); MP.joinTimer = null; }
   toast({name:'Conectado à Sala', rarity:'Legendary', icon:'aura'}, hostName ? `${hostName} confirmou sua entrada na sala ${MP.roomCode}` : `Sala ${MP.roomCode} sincronizada`);
@@ -9553,6 +9565,7 @@ function _setMenuStepCore(step){
 	$('continue-btn').hidden = true;
 	$('save-banner').hidden = true;
 	if(G.playMode === 'multi' && MP.netType === 'online') mpFetchPublicRooms();
+if(G.playMode === 'multi') coopFillSaves();
 	startMenuPreview();
   }
 }
@@ -9631,6 +9644,8 @@ $('menu-btn').addEventListener('click', () => {
 
 /* =================== INÍCIO DE JOGO, CARREGAMENTO DE SAVE E FIM =================== */
 function startGame(fromSaveData=null){
+G.worldBase = fromSaveData ? JSON.parse(JSON.stringify(fromSaveData)) : null;
+G.guestWorld = MP.mode === 'client' && MP.linked;
   // Fecha explicitamente todas as camadas de menu antes de iniciar o mundo.
   $('splash').hidden = true;
   $('overlay').hidden = true;
@@ -9740,7 +9755,7 @@ $('start-btn').addEventListener('click',()=>{
   try {
     if(G.paused && G.playing && !G.over){ setPaused(false); return; }
     if(G.menuStep === 'title'){ setMenuStep('mode'); return; }
-    startNewHero();
+    if(!coopLoadSelected()) startNewHero();
   } catch(err) {
     console.error('Falha ao iniciar Eldoria:', err);
     spToast('Não foi possível iniciar. Recarregue o jogo.');
@@ -9809,6 +9824,33 @@ function renderSlots(){
 }
 function openSlots(mode){ slotMode = mode; slotArmed = null; slotSaved = null; renderSlots(); $('slots').hidden = false; }
 function closeSlots(){ $('slots').hidden = true; if(!$('splash').hidden) splashSync(true); }
+function coopFillSaves(){
+const sel = $('mp-save-select'), keep = sel.value;
+sel.replaceChildren(new Option('Novo herói (escolha a classe)', ''));
+for(const n of slotList()){
+const s = loadSaveData(n); if(!s) continue;
+const h = slotInfo(s);
+sel.add(new Option(`${n}. ${h.who} · Nv.${h.lvl}`, String(n)));
+}
+if([...sel.options].some(o => o.value === keep)) sel.value = keep;
+coopSaveChanged();
+}
+function coopSaveChanged(){
+const used = G.playMode === 'multi' && !!$('mp-save-select').value;
+if(G.menuStep !== 'class') return;
+$('menu-stage').hidden = used;
+$('start-btn').textContent = used ? 'Entrar com este herói' : (G.playMode === 'multi' ? 'Entrar no Mundo Cooperativo' : 'Começar Jornada');
+$('mp-save-hint').textContent = used ? 'O progresso do herói é salvo neste mesmo espaço. Como convidado, o capítulo e o mundo do seu save solo não mudam.' : '';
+}
+function coopLoadSelected(){
+const n = Number($('mp-save-select').value);
+if(G.playMode !== 'multi' || !n) return false;
+const s = loadSaveData(n);
+if(!s){ coopFillSaves(); spToast('Esse save não existe mais. Escolha outro.'); return true; }
+setSlot(n); startGame(s);
+return true;
+}
+$('mp-save-select').addEventListener('change', coopSaveChanged);
 function startNewHero(){
   const free = slotList().find(n=>!loadSaveData(n));
   if(!free){ openSlots('overwrite'); return; }
