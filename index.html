@@ -3382,7 +3382,7 @@ function mpDestroyPeerVisuals(peerId){
   const prev = MP.peers.get(peerId);
   if(prev){
 	if(prev.rig && prev.rig.group) scene.remove(prev.rig.group);
-	mpRemoveSprite(prev);
+	if(window.mpRemoveSprite) window.mpRemoveSprite(prev);
 	if(prev.tagEl && prev.tagEl.parentNode) prev.tagEl.parentNode.removeChild(prev.tagEl);
   }
   $('floaters').querySelectorAll(`[data-mp-peer="${peerId}"]`).forEach(el => el.remove());
@@ -4194,7 +4194,10 @@ function updateRemotePeers(dt){
 
 	animateHumanoidProps(p.rig, G.time);
 	// usa a textura em sprite do aliado; o modelo 3D só aparece se a classe não tiver sprite
-	p.rig.group.visible = !mpPeerSprite(p, dt, frameSpeed, p.rig.group.position.x - prevX, p.rig.group.position.z - prevZ);
+	let usaSprite = false;
+	try{ if(window.mpPeerSprite) usaSprite = window.mpPeerSprite(p, dt, frameSpeed, p.rig.group.position.x - prevX, p.rig.group.position.z - prevZ); }
+	catch(e){ console.warn('[MP sprite]', e); }   // uma falha no sprite nunca trava a tela
+	p.rig.group.visible = !usaSprite;
 
 	if(p.tagEl){
 	  _mpProjV.copy(p.rig.group.position);
@@ -11470,6 +11473,10 @@ function mpPeerSprite(p, dt, spd, mx, mz){
   p.spr.visible = p.sprShadow.visible = true;
   return true;
 }
+
+// o laço do multiplayer fica em outro script: exporta as funções
+window.mpPeerSprite = mpPeerSprite;
+window.mpRemoveSprite = mpRemoveSprite;
 
 /* ---------- herói visível ---------- */
 let hero = null, heroKey = '', lastPos = null, walkPhase = 0;
