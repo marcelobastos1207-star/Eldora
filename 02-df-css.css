@@ -1,0 +1,177 @@
+
+/* ===== CORREÇÃO: inventário mobile sem área vazia excessiva ===== */
+@media (max-width:820px){
+  .inv-body{min-height:0;overscroll-behavior:contain}
+  .inv-body .pv{
+    order:0;
+    display:block;
+    flex:0 0 148px;
+    height:148px;
+    min-height:148px;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    border-top:0;
+    border-bottom:1px solid var(--line-strong);
+    background:radial-gradient(ellipse at 50% 65%,rgba(198,164,94,.16),rgba(12,12,11,.18) 68%);
+  }
+  #preview{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .pv-stats{left:8px;right:8px;bottom:7px;gap:4px}
+  .pv-stats div{padding:4px 5px;background:rgba(6,8,7,.82)}
+  .pv-stats b{font-size:14px}
+  .pv-stats span{font-size:8px}
+  .inv-body .eq{order:1;margin:8px 10px 0;padding:10px}
+  .inv-body .gr{order:2;margin:8px 10px 12px;padding:12px}
+  .inv-body .gr .grid{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(34px,auto)}
+  .inv-body .gr .filters{gap:4px}
+  .inv-body .gr .flt{padding:6px 7px;font-size:10px}
+  .inv-body .dt{max-height:48vh}
+}
+@media (max-width:390px){
+  .inv-body .pv{flex-basis:132px;height:132px;min-height:132px}
+  .inv-body .gr .flt{padding:5px 6px;font-size:9px}
+}
+#df-grain{position:fixed;inset:0;pointer-events:none;z-index:16;opacity:.1;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:dfg .7s steps(4) infinite}
+#df-grain::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.6));mix-blend-mode:normal}
+@keyframes dfg{25%{background-position:40px 20px}50%{background-position:-30px 60px}75%{background-position:70px -40px}}
+#df-blood{position:fixed;inset:0;pointer-events:none;z-index:17;opacity:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(120,5,10,.85));transition:opacity .15s}
+#df-blood.hit{animation:dfh .45s ease-out}
+@keyframes dfh{0%{box-shadow:inset 0 0 160px 40px rgba(180,10,10,.8)}100%{box-shadow:inset 0 0 0 0 rgba(180,10,10,0)}}
+#df-ash{position:fixed;inset:0;pointer-events:none;z-index:14}
+.time-pill.df-bm{border-color:#c42222;color:#ffb4a8;background:rgba(90,8,10,.55)}
+#df-death{position:fixed;inset:0;z-index:61;pointer-events:none;display:grid;place-content:center;gap:10px;text-align:center;opacity:0;font:900 clamp(30px,8vw,64px) 'Cinzel',serif;letter-spacing:.22em;text-transform:uppercase;color:#a31a1a;text-shadow:0 0 24px #000,0 0 40px rgba(163,26,26,.6)}
+#df-death small{font:italic 400 clamp(13px,3vw,18px) 'IM Fell English',serif;letter-spacing:.08em;text-transform:none;color:#8a7f69}
+#df-death.on{animation:dfd 4s ease forwards}
+@keyframes dfd{0%{opacity:0;letter-spacing:.5em}20%{opacity:1}75%{opacity:1}100%{opacity:0;letter-spacing:.22em}}
+#df-intro{position:fixed;inset:0;z-index:80;background:#000;display:grid;place-content:center;gap:18px;text-align:center;padding:24px;transition:opacity .9s}
+#df-intro.out{opacity:0}
+#df-intro p{margin:0;opacity:0;font:italic 400 clamp(17px,4.4vw,28px) 'IM Fell English',Georgia,serif;color:#cfc6ae;letter-spacing:.04em;animation:dfi 2.6s ease forwards}
+#df-intro small{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5d584c}
+@keyframes dfi{0%{opacity:0;transform:translateY(6px)}25%,100%{opacity:1;transform:none}}
+
+/* ===== INVENTÁRIO AMPLIADO NO MODO RETRATO ===== */
+@media (orientation:portrait) and (max-width:1100px){
+  #inv{padding:0}
+  #inv .inv-panel{position:relative;height:100%;min-height:0;max-width:none;border:none}
+  #inv .inv-head{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0}
+  #inv .who{flex:1;min-width:0}
+  #inv .who .nm{font-size:16px}
+  #inv .who .sub{font-size:12px}
+  #inv .cur{display:none}
+  #inv .tabs{order:3;flex-basis:100%}
+  #inv .tab{flex:1;justify-content:center;font-size:15px;padding:12px 8px}
+  #inv .x{width:46px;height:46px;font-size:26px}
+  #inv .inv-body{display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #inv .inv-body.has-sel{padding-bottom:52vh}
+  #inv .col{flex:none;min-height:auto;overflow:visible}
+  /* ordem: bolsa primeiro, depois equipamentos e boneco */
+  #inv .gr{order:0;margin:6px;padding:10px 8px 14px;border:2px solid var(--fr2)}
+  #inv .eq{order:1;margin:0 6px 6px;padding:14px 8px 10px;border:2px solid var(--fr2)}
+  #inv .ch{order:0;padding:12px}
+  #inv .pv{order:2;position:relative;height:240px;min-height:240px;flex:0 0 240px}
+  #inv .gr h3{font-size:14px;margin-bottom:10px}
+  #inv .filters{gap:6px}
+  #inv .filters .flt{flex:1 1 auto;min-height:40px;padding:8px 10px;font-size:12px}
+  #inv .grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:auto;gap:4px;padding:4px}
+  #inv .cell svg{width:62%;height:62%}
+  #inv .cell .pw{font-size:13px}
+  #inv .cell .up{font-size:15px}
+  #inv .eq-list{--u:min(calc((100vw - 60px)/8),72px);grid-template-columns:repeat(8,var(--u));grid-auto-rows:var(--u)}
+  #inv .dq .pw{font-size:11px}
+  #inv .gold-bar{width:auto;font-size:15px}
+  #inv .dt{position:absolute;left:0;right:0;bottom:0;max-height:50vh;overflow-y:auto;z-index:6;background:#12110f;border-top:2px solid #6d6454;box-shadow:0 -24px 50px rgba(0,0,0,.75);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  #inv .dt.blank-dt{display:none}
+  #inv .dt-name{font-size:19px}
+  #inv .dt-stats{font-size:14px}
+  #inv .dt-lore{display:none}
+  #inv .dt-actions{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:#12110f;padding:8px 0}
+  #inv .dt-actions button{min-height:46px;font-size:13px}
+  #inv .mob-only{display:block}
+}
+@media (orientation:portrait) and (min-width:600px) and (max-width:1100px){
+  #inv .grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+
+.hero-name-box{display:grid;gap:6px;width:100%;max-width:420px;margin:12px auto 0;text-align:left}
+.hero-name-box label{font-family:var(--f-display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero-name-box input{min-height:44px;font-size:16px}
+.hero-name-box[hidden],#menu-stage[hidden] + .hero-name-box{display:none}
+/* ===== Seleção em fila (referência: Diablo II Resurrected) ===== */
+.menu-stage{grid-template-columns:1fr!important}
+.lineup{position:relative;height:clamp(250px,44vh,390px);border:1px solid var(--line-strong);border-radius:4px;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 50% 40%,#252a26,#0a0c0b 70%);box-shadow:inset 0 0 70px #000,0 14px 36px rgba(0,0,0,.5)}
+.lineup::before{content:"";position:absolute;inset:auto -5% 0 -5%;height:36%;z-index:0;background:linear-gradient(180deg,transparent,rgba(38,27,16,.9) 45%,#120d08)}
+.lineup::after{content:"";position:absolute;left:50%;bottom:-8%;width:70%;height:40%;transform:translateX(-50%);z-index:0;background:radial-gradient(ellipse,rgba(233,140,50,.30),transparent 68%)}
+#menu-preview{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.lineup-fog{position:absolute;inset:-5%;z-index:2;pointer-events:none;background:radial-gradient(ellipse 45% 22% at 18% 88%,rgba(170,180,170,.17),transparent),radial-gradient(ellipse 45% 20% at 82% 82%,rgba(170,180,170,.13),transparent);animation:lufog 16s ease-in-out infinite alternate}
+@keyframes lufog{to{transform:translateX(5%)}}
+.lineup-vig{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(0,0,0,.82))}
+.lineup-cols{position:absolute;inset:0;z-index:3;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.lc{background:rgba(0,0,0,.34);border:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:0 2px 9px;color:var(--muted);font-family:var(--f-display);font-size:11px;letter-spacing:.09em;text-transform:uppercase;text-shadow:0 1px 6px #000;transition:background .25s,color .25s}
+.lc svg{width:17px;height:17px;opacity:.55;transition:opacity .25s}
+.lc:hover{background:rgba(0,0,0,.12);color:var(--gold-soft)}
+.lc.sel{background:linear-gradient(0deg,rgba(198,164,94,.24),transparent 42%);color:var(--gold-soft);text-shadow:0 0 12px rgba(233,162,59,.7)}
+.lc.sel svg{opacity:1;color:var(--gold)}
+.hero-info{min-height:0!important;grid-template-rows:auto auto auto}
+.hero-blurb{display:grid;gap:5px}
+.hero-blurb p{margin:0;font-size:12.5px;line-height:1.45;color:var(--text)}
+.hero-blurb small{font-size:11px;color:var(--gold-soft);font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:5px}
+@media(max-width:640px){.lc{font-size:8.5px;letter-spacing:.03em}.lc svg{width:14px;height:14px}.lineup{height:240px}}
+
+.chap-item em{white-space:nowrap;flex:none}
+
+/* ===== PERSONAGENS SALVOS ===== */
+.slot-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.slot-del{min-width:78px;padding:0 8px;font-size:11px;cursor:pointer;color:var(--muted);background:rgba(0,0,0,.35);border:1px solid var(--line-strong)}
+.slot-del.armed{color:#fff;border-color:#c0392b;background:rgba(140,29,29,.55)}
+
+/* ===== SELEÇÃO DE CAPÍTULOS ===== */
+.chap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(3,3,4,.86)}
+.chap[hidden]{display:none}
+.chap-panel{width:min(460px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:10px;padding:16px;background:linear-gradient(180deg,#1b1917,#0b0a09);border:1px solid var(--gold);box-shadow:0 30px 80px #000}
+.chap-panel header{display:flex;justify-content:space-between;align-items:center}
+.chap-panel h2{margin:0;font-family:var(--f-display);font-size:20px;color:var(--gold-soft)}
+.chap-panel p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.chap-list{display:grid;gap:8px;overflow-y:auto;min-height:0}
+.chap-item{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--line-strong)}
+.chap-item b{display:block;font-family:var(--f-display);font-size:14px;color:var(--gold-soft)}
+.chap-item small{display:block;font-size:12px;color:var(--muted)}
+.chap-item em{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chap-item.cur{border-color:var(--gold);background:rgba(198,164,94,.12)}
+.chap-item:disabled{opacity:.4;cursor:not-allowed}
+@media (max-height:640px){#splash .sp-menu{gap:8px;padding-bottom:30px}#splash .sp-btn{padding-top:10px;padding-bottom:10px}}
+
+/* ===== INVENTÁRIO: BLOCOS MAIORES (bolsa + equipamentos) ===== */
+/* Bolsa: colunas automáticas com células de tamanho mínimo confortável (antes ~28px). */
+@media (orientation:landscape),(min-width:1101px){
+  #inv .inv-body .gr .grid{
+    grid-template-columns:repeat(auto-fill,minmax(var(--cell-min,50px),1fr));
+    grid-auto-rows:auto;
+    gap:4px;
+    padding:6px;
+  }
+  #inv .inv-body .gr .cell svg{width:60%;height:60%}
+  #inv .inv-body .gr .cell .pw{font-size:12px;right:4px;bottom:3px}
+  #inv .inv-body .gr .cell .up{font-size:13px;left:4px;top:3px}
+  #inv .inv-body .gr .cell .new{width:8px;height:8px}
+  #inv .inv-body .gr .flt{padding:8px 12px;font-size:12px}
+  /* a coluna da bolsa precisa rolar quando as células maiores não couberem na altura da tela */
+  #inv .inv-body .gr{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+}
+/* Equipamentos: slots maiores e colunas ajustadas para acomodá-los */
+@media (min-width:1181px){
+  #inv .eq-list{--u:48px;gap:5px}
+  #inv .inv-body{grid-template-columns:minmax(456px,490px) minmax(200px,1fr) 290px}
+  #inv .inv-body.char{grid-template-columns:minmax(456px,490px) minmax(180px,.7fr) minmax(300px,1.3fr)}
+  #inv .inv-body .gr .grid{--cell-min:54px}
+}
+@media (min-width:821px) and (max-width:1180px){
+  #inv .eq-list{--u:42px;gap:4px}
+  #inv .inv-body{grid-template-columns:412px minmax(260px,1fr) 260px}
+  #inv .inv-body .gr .grid{--cell-min:50px}
+}
+/* Celular em paisagem estreito (layout em coluna única): células confortáveis ao toque */
+@media (max-width:820px) and (orientation:landscape){
+  #inv .inv-body .gr .grid{--cell-min:56px}
+  #inv .eq-list{--u:min(calc((100vw - 64px)/8),58px)}
+}
+#inv .dq .pw{font-size:11px;right:4px;bottom:2px}

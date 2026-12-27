@@ -1,0 +1,5 @@
+
+#update-bar{position:fixed;z-index:2000;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(340px,calc(100vw - 20px));box-sizing:border-box;display:flex;gap:8px;align-items:center;padding:10px;background:#14140f;border:1px solid #c9a45c;border-radius:10px;color:#eadfc4;font:13px system-ui,sans-serif;pointer-events:auto}
+#update-bar[hidden]{display:none}
+#update-bar span{flex:1}
+#update-bar button{min-height:34px;padding:6px 10px;border-radius:7px;border:1px solid #8a7440;background:#24221a;color:#eadfc4;font:600 12px system-ui,sans-serif;cursor:pointer}
