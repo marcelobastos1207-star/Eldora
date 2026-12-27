@@ -1,4 +1,3 @@
-
 'use strict';
 const $ = id => document.getElementById(id);
 
@@ -1075,15 +1074,15 @@ function playerDeath(){
   const lv=curLevel();
   if(G.shopOpen) closeShop();
   const lost=Math.floor(P.gold*0.1); P.gold-=lost; P.xp=Math.floor((P.xp||0)*0.85);
-  let px=0, pz=lv.startZ;
-  if(G.inDungeon && G.savedOverworldPos){ px=G.savedOverworldPos.x; pz=G.savedOverworldPos.z+2.2; }
-  G.inDungeon=false;
+  const praca=new THREE.Vector3(0,0,108); for(let k=0;k<3;k++) for(const c of G.colliders) pushOut(praca,c,.9);
+  const px=praca.x, pz=praca.z; // praça principal da cidade do capítulo
+    G.inDungeon=false;
   P.pos.set(px, terrainH(px,pz), pz); P.vy=0; P.grounded=true;
   P.hp=P.maxHp; P.hpGhost=P.hp; P.mp=P.maxMp; P.st=P.maxSt;
   P.food=Math.max(P.food||0,60); P.water=Math.max(P.water||0,60); P.invuln=3; P.dodgeSafe=false; P.blocking=false;
   for(const e of G.enemies){ if(!e.dead){ e.aggro=false; e.wind=0; if(!e.boss){ e.hp=e.maxHp; e.group.position.copy(e.home); } } }
   const fx=$('deathfx'); fx.classList.remove('on'); void fx.offsetWidth; fx.classList.add('on');
-  toast({name:'Você caiu!',rarity:'Epic',icon:'skull'},`Renasceu em ${lv.name} · perdeu ${lost} de ouro e 15% do XP.`);
+  toast({name:'Você caiu!',rarity:'Epic',icon:'skull'},`Renasceu na cidade principal de ${lv.name} · perdeu ${lost} de ouro e 15% do XP.`);
   refreshHUD(true); saveGame(true);
   setTimeout(()=>{ G.dying=false; }, 1500);
 }
@@ -1939,6 +1938,7 @@ function mpDestroyPeerVisuals(peerId){
   const prev = MP.peers.get(peerId);
   if(prev){
 	if(prev.rig && prev.rig.group) scene.remove(prev.rig.group);
+	if(window.mpRemoveSprite) window.mpRemoveSprite(prev);
 	if(prev.tagEl && prev.tagEl.parentNode) prev.tagEl.parentNode.removeChild(prev.tagEl);
   }
   $('floaters').querySelectorAll(`[data-mp-peer="${peerId}"]`).forEach(el => el.remove());
@@ -2173,6 +2173,7 @@ function mpHandleMessage(msg, sourceConn = null){
 	  mpSendState(true);
 	  if(MP.mode === 'host'){ mpSendFullWorldSync(sourceConn); mpAnnouncePublicRoom(); }
 	  p.inGame = !!msg.inGame;
+	  p.blocking = !!msg.blocking; p.crouching = !!msg.crouching;
 	} else if(freshConn){
 	  toast({name: p.name, rarity:'Rare', icon:'aura'}, 'Reconectou à sala.');
 	  mpSendFullWorldSync(sourceConn);
@@ -2193,6 +2194,7 @@ function mpHandleMessage(msg, sourceConn = null){
 	  if(typeof msg.hp === 'number') p.hp = msg.hp;
 	  if(typeof msg.maxHp === 'number') p.maxHp = msg.maxHp;
 	  p.inGame = !!msg.inGame;
+	  p.blocking = !!msg.blocking; p.crouching = !!msg.crouching;
 
 	  const py = terrainH(px, pz);
 	  if(p.targetPos.distanceToSquared(new THREE.Vector3(px, py, pz)) > 36){
@@ -2258,6 +2260,8 @@ function mpSendState(isHello = false){
 	hp: P ? Math.ceil(P.hp) : 120,
 	maxHp: P ? P.maxHp : 120,
 	lvl: P ? P.lvl : 1,
+	blocking: !!(P && P.blocking),
+	crouching: !!(P && P.crouching),
 	inGame: !!P && G.playing && !G.over
   });
 }
@@ -2745,6 +2749,11 @@ function updateRemotePeers(dt){
 	}
 
 	animateHumanoidProps(p.rig, G.time);
+	// usa a textura em sprite do aliado; o modelo 3D só aparece se a classe não tiver sprite
+	let usaSprite = false;
+	try{ if(window.mpPeerSprite) usaSprite = window.mpPeerSprite(p, dt, frameSpeed, p.rig.group.position.x - prevX, p.rig.group.position.z - prevZ); }
+	catch(e){ console.warn('[MP sprite]', e); }   // uma falha no sprite nunca trava a tela
+	p.rig.group.visible = !usaSprite;
 
 	if(p.tagEl){
 	  _mpProjV.copy(p.rig.group.position);

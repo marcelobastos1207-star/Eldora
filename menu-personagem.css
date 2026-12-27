@@ -1,0 +1,6 @@
+body #hud #pause-hud-btn{display:none!important}
+#inv-menu{display:none}
+#inv.menu-on .iv-strip,#inv.menu-on #inv-body{display:none!important}
+#inv.menu-on #inv-menu{display:grid;grid-row:2/span 2;align-content:center;justify-content:center;gap:10px;grid-template-columns:repeat(2,minmax(0,220px));padding:16px;overflow:auto;min-height:0}
+#inv-menu .btn{width:100%;margin:0;padding:14px 8px}
+#slots,#chap{z-index:80}

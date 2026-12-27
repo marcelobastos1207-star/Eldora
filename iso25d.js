@@ -1,4 +1,3 @@
-
 /* =================== MODO 2.5D ISOMÉTRICO (ESTILO DIABLO) ===================
    Câmera de cima em ângulo fixo, herói visível, clique/toque para andar e atacar,
    mira automática no celular, zoom com a roda ou pinça, e telhados/paredes que
@@ -17,23 +16,23 @@ const _sr = new THREE.Vector3(), _sf = new THREE.Vector3();
 let sprMX0 = 0, sprMZ0 = 0, sprSector = -1, sprLoaded = '';   // posição do quadro anterior (direção real de movimento)
 const SPR_ROW = [4,3,2,1,0,7,6,5];   // setor (N, NE, L, SE, S, SO, O, NO) -> linha da folha
 // Conjuntos de sprites: Vanguarda de Aço, Gladiador do Vale, Cruzado Solar, Sombra Ágil e Lâmina Noturna usam folhas próprias (com agachar e rolar); a Vanguarda de Aço agora também (folha antiga do Guerreiro fica só como reserva)
-function sprSetKey(){
-  if(!P) return null;
-  if(P.cls === 'paladin') return (P.modelId === 'crusader' && window.CRUSADER_SPRITES) ? 'crus' : (P.modelId === 'templar' && window.TEMPLAR_SPRITES) ? 'temp' : null;
-  if(P.cls === 'warrior') return (P.modelId === 'gladiator' && window.GLADIATOR_SPRITES) ? 'glad' : (window.VANGUARD_SPRITES ? 'vang' : 'war');
-  if(P.cls === 'arcanist'){
-	if(P.modelId === 'runeseer' && window.RUNESEER_SPRITES) return 'rune';
-	if(P.modelId === 'bloodsage' && window.BLOODSAGE_SPRITES) return 'blood';
+function sprSetKey(H = P){
+  if(!H) return null;
+  if(H.cls === 'paladin') return (H.modelId === 'crusader' && window.CRUSADER_SPRITES) ? 'crus' : (H.modelId === 'templar' && window.TEMPLAR_SPRITES) ? 'temp' : null;
+  if(H.cls === 'warrior') return (H.modelId === 'gladiator' && window.GLADIATOR_SPRITES) ? 'glad' : (window.VANGUARD_SPRITES ? 'vang' : 'war');
+  if(H.cls === 'arcanist'){
+	if(H.modelId === 'runeseer' && window.RUNESEER_SPRITES) return 'rune';
+	if(H.modelId === 'bloodsage' && window.BLOODSAGE_SPRITES) return 'blood';
 	return null;
   }
-  if(P.cls === 'mage'){
-	if(P.modelId === 'pyromancer' && window.PYROMANCER_SPRITES) return 'pyro';
-	if(P.modelId === 'archmage' && window.ARCHMAGE_SPRITES) return 'arch';
+  if(H.cls === 'mage'){
+	if(H.modelId === 'pyromancer' && window.PYROMANCER_SPRITES) return 'pyro';
+	if(H.modelId === 'archmage' && window.ARCHMAGE_SPRITES) return 'arch';
 	return null;
   }
-  if(P.cls === 'rogue'){
-	if(P.modelId === 'phantom' && window.PHANTOM_SPRITES) return 'phan';
-	if(P.modelId === 'nightblade' && window.NIGHTBLADE_SPRITES) return 'nigh';
+  if(H.cls === 'rogue'){
+	if(H.modelId === 'phantom' && window.PHANTOM_SPRITES) return 'phan';
+	if(H.modelId === 'nightblade' && window.NIGHTBLADE_SPRITES) return 'nigh';
 	return null;
   }
   return null;
@@ -213,6 +212,85 @@ function heroSprite(dt, spd){
   spr.visible = vis; sprShadow.visible = true;
   return true;
 }
+
+/* ---------- aliado do multiplayer: mesma textura em sprite do herói ---------- */
+function mpRemoveSprite(p){
+  if(p.spr){ scene.remove(p.spr); p.spr.material.dispose(); p.spr = null; }
+  if(p.sprShadow){ scene.remove(p.sprShadow); p.sprShadow.geometry.dispose(); p.sprShadow.material.dispose(); p.sprShadow = null; }
+  for(const k in (p.sprTex || {})) p.sprTex[k].dispose();
+  p.sprTex = {};
+}
+function mpPeerSprite(p, dt, spd, mx, mz){
+  const setKey = sprSetKey(p), WS = setKey ? sprData(setKey) : null;
+  if(!WS || !G.playing){
+    if(p.spr){ p.spr.visible = false; p.sprShadow.visible = false; }
+    return false;
+  }
+  if(p.sprSet !== setKey){ mpRemoveSprite(p); p.sprSet = setKey; }
+  // cada aliado tem suas próprias texturas, para o quadro dele não mexer no seu
+  const tex = k => {
+    if(!p.sprTex[k]){
+      const sh = WS.sheets[k], t = new THREE.TextureLoader().load(typeof sh === 'string' ? sh : sh.src);
+      t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+      t.repeat.set(1/sprCols(WS, k), 1/WS.rows);
+      p.sprTex[k] = t;
+    }
+    return p.sprTex[k];
+  };
+  const arch = setKey === 'arch';
+  if(!p.spr){
+    for(const k in WS.sheets) tex(k);
+    p.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex('move'), alphaTest: arch ? 0.06 : 0.35, transparent: true, depthWrite: !arch, toneMapped: false }));
+    p.spr.renderOrder = 2;
+    p.sprShadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }));
+    p.sprShadow.rotation.x = -Math.PI/2;
+  }
+  if(p.spr.parent !== scene){ scene.add(p.spr); scene.add(p.sprShadow); }
+
+  const yaw = p.rig.group.rotation.y - Math.PI;
+  let fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  const ml = Math.hypot(mx, mz);
+  if(spd > 0.4 && ml > 0 && !(p.swing > 0) && !p.blocking){ fx = mx/ml; fz = mz/ml; }
+  _sr.setFromMatrixColumn(camera.matrixWorld, 0); _sr.y = 0; _sr.normalize();
+  _sf.setFromMatrixColumn(camera.matrixWorld, 2).negate(); _sf.y = 0; _sf.normalize();
+  const ang = Math.atan2(fx*_sr.x + fz*_sr.z, fx*_sf.x + fz*_sf.z);
+  const row = SPR_ROW[((Math.round(ang/(Math.PI/4)) % 8) + 8) % 8];
+
+  let sheet = 'move', frame = 0;
+  if(p.swing > 0){
+    const n = sprN(WS, 'attack'), k = 1 - Math.max(0, p.swing)/0.36;
+    sheet = 'attack'; frame = Math.min(n-1, Math.floor(k*n));
+    if(arch) frame = k < 0.18 ? 0 : k < 0.36 ? 1 : k < 0.78 ? 2 : 3;
+  } else if(p.blocking && WS.sheets.defend){
+    sheet = 'defend'; frame = (WS.defend || { hold: 3 }).hold;
+  } else if(p.crouching && WS.sheets.crouch){
+    sheet = 'crouch';
+    if(spd > 0.4){ p.walkPhase += dt*7; frame = Math.floor(p.walkPhase) % sprN(WS, 'crouch'); }
+  } else if(spd > 0.4){
+    p.sprPhase = (p.sprPhase || 0) + dt*(spd > 7.4 ? 14 : 9);
+    frame = Math.floor(p.sprPhase) % sprN(WS, 'move');
+  } else if(arch && WS.sheets.idle){ sheet = 'idle'; }
+
+  const t = tex(sheet);
+  p.spr.material.map = t;
+  t.offset.set(frame/sprCols(WS, sheet), 1 - (row+1)/WS.rows);
+  const u = WS.scale || 2.5, g = p.rig.group.position;
+  p.spr.center.set(0.5, 1 - WS.FOOT/WS.H);
+  p.spr.scale.set(u*sprCellW(WS, sheet)/WS.H, u*(p.crouching && !WS.sheets.crouch ? 0.8 : 1), 1);
+  p.spr.position.set(g.x, g.y + 0.02, g.z);
+  const toCam = _sf.copy(camera.position).sub(p.spr.position), dist = toCam.length();
+  const pull = Math.min(2.2, dist*0.25), k = (dist - pull)/dist;
+  p.spr.position.addScaledVector(toCam.divideScalar(dist), pull);
+  p.spr.scale.x *= k; p.spr.scale.y *= k;
+  p.sprShadow.position.set(g.x, g.y + 0.04, g.z);
+  const c = sprTint(); p.spr.material.color.setRGB(c[0], c[1], c[2]);
+  p.spr.visible = p.sprShadow.visible = true;
+  return true;
+}
+
+// o laço do multiplayer fica em outro script: exporta as funções
+window.mpPeerSprite = mpPeerSprite;
+window.mpRemoveSprite = mpRemoveSprite;
 
 /* ---------- herói visível ---------- */
 let hero = null, heroKey = '', lastPos = null, walkPhase = 0;
