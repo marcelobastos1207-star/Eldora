@@ -165,6 +165,7 @@ function heroSprite(dt, spd){
 	// no ar: animação de pulo, do impulso até a queda
 	sprAirT += dt; sheet = 'jump'; frame = Math.min(sprN(WS,'jump')-1, Math.floor(sprAirT / 0.13)); sprBlockT = 0;
 	if(arch) frame = sprAirT < 0.09 ? 0 : (P.vy||0) > 1.5 ? 1 : 2;   // impulso, subida, planando/queda
+	if(setKey === 'pyrof') frame = sprAirT < 0.09 ? 0 : (P.vy||0) > 1.5 ? 2 : 3;   // sem o quadro com fogo no chão nem a pose em pé no ar
   } else if(P.blocking){
 	sprBlockT += dt; sheet = 'defend';
 	// levanta o escudo e segura parado; o brilho dourado só aparece quando bloqueia um golpe
