@@ -27,6 +27,7 @@ function sprSetKey(H = P){
   }
   if(H.cls === 'mage'){
 	if(H.modelId === 'pyromancer' && window.PYROMANCER_SPRITES) return 'pyro';
+	if(H.modelId === 'pyromancer_f' && window.PYROMANCER_F_SPRITES) return 'pyrof';
 	if(H.modelId === 'archmage' && window.ARCHMAGE_SPRITES) return 'arch';
 	if(H.modelId === 'archmage_f' && window.ARCHMAGE_F_SPRITES) return 'archf';
 	return null;
@@ -38,7 +39,7 @@ function sprSetKey(H = P){
   }
   return null;
 }
-function sprData(k){ return k === 'archf' ? window.ARCHMAGE_F_SPRITES : k === 'arch' ? window.ARCHMAGE_SPRITES : k === 'temp' ? window.TEMPLAR_SPRITES : k === 'vang' ? window.VANGUARD_SPRITES : k === 'crus' ? window.CRUSADER_SPRITES : k === 'glad' ? window.GLADIATOR_SPRITES : k === 'phan' ? window.PHANTOM_SPRITES : k === 'rune' ? window.RUNESEER_SPRITES : k === 'blood' ? window.BLOODSAGE_SPRITES : k === 'pyro' ? window.PYROMANCER_SPRITES : k === 'nigh' ? window.NIGHTBLADE_SPRITES : window.WARRIOR_SPRITES; }
+function sprData(k){ return k === 'archf' ? window.ARCHMAGE_F_SPRITES : k === 'arch' ? window.ARCHMAGE_SPRITES : k === 'temp' ? window.TEMPLAR_SPRITES : k === 'vang' ? window.VANGUARD_SPRITES : k === 'crus' ? window.CRUSADER_SPRITES : k === 'glad' ? window.GLADIATOR_SPRITES : k === 'phan' ? window.PHANTOM_SPRITES : k === 'rune' ? window.RUNESEER_SPRITES : k === 'blood' ? window.BLOODSAGE_SPRITES : k === 'pyro' ? window.PYROMANCER_SPRITES : k === 'pyrof' ? window.PYROMANCER_F_SPRITES : k === 'nigh' ? window.NIGHTBLADE_SPRITES : window.WARRIOR_SPRITES; }
 function sprCellW(WS, k){ const s = WS.sheets[k]; return (s && s.W) || WS.W; }
 function sprN(WS, k){ const s = WS.sheets[k]; return (s && s.n) || WS.cols; }          // quadros da folha
 function sprCols(WS, k){ const s = WS.sheets[k]; return (s && s.cols) || WS.cols; }   // colunas da folha   // largura da célula de cada folha
