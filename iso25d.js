@@ -28,6 +28,7 @@ function sprSetKey(H = P){
   if(H.cls === 'mage'){
 	if(H.modelId === 'pyromancer' && window.PYROMANCER_SPRITES) return 'pyro';
 	if(H.modelId === 'archmage' && window.ARCHMAGE_SPRITES) return 'arch';
+	if(H.modelId === 'archmage_f' && window.ARCHMAGE_F_SPRITES) return 'archf';
 	return null;
   }
   if(H.cls === 'rogue'){
@@ -37,7 +38,7 @@ function sprSetKey(H = P){
   }
   return null;
 }
-function sprData(k){ return k === 'arch' ? window.ARCHMAGE_SPRITES : k === 'temp' ? window.TEMPLAR_SPRITES : k === 'vang' ? window.VANGUARD_SPRITES : k === 'crus' ? window.CRUSADER_SPRITES : k === 'glad' ? window.GLADIATOR_SPRITES : k === 'phan' ? window.PHANTOM_SPRITES : k === 'rune' ? window.RUNESEER_SPRITES : k === 'blood' ? window.BLOODSAGE_SPRITES : k === 'pyro' ? window.PYROMANCER_SPRITES : k === 'nigh' ? window.NIGHTBLADE_SPRITES : window.WARRIOR_SPRITES; }
+function sprData(k){ return k === 'archf' ? window.ARCHMAGE_F_SPRITES : k === 'arch' ? window.ARCHMAGE_SPRITES : k === 'temp' ? window.TEMPLAR_SPRITES : k === 'vang' ? window.VANGUARD_SPRITES : k === 'crus' ? window.CRUSADER_SPRITES : k === 'glad' ? window.GLADIATOR_SPRITES : k === 'phan' ? window.PHANTOM_SPRITES : k === 'rune' ? window.RUNESEER_SPRITES : k === 'blood' ? window.BLOODSAGE_SPRITES : k === 'pyro' ? window.PYROMANCER_SPRITES : k === 'nigh' ? window.NIGHTBLADE_SPRITES : window.WARRIOR_SPRITES; }
 function sprCellW(WS, k){ const s = WS.sheets[k]; return (s && s.W) || WS.W; }
 function sprN(WS, k){ const s = WS.sheets[k]; return (s && s.n) || WS.cols; }          // quadros da folha
 function sprCols(WS, k){ const s = WS.sheets[k]; return (s && s.cols) || WS.cols; }   // colunas da folha   // largura da célula de cada folha
@@ -146,7 +147,7 @@ function heroSprite(dt, spd){
   P.blockHitT = Math.max(0, (P.blockHitT || 0) - dt);
   const air = !P.grounded;
   const ext = !!WS.sheets.crouch && !!WS.sheets.dodge;   // conjunto com folhas de agachar e rolar
-  const arch = setKey === 'arch';
+  const arch = setKey === 'arch' || setKey === 'archf';   // as duas versões seguem o mesmo roteiro de quadros
   spr.material.alphaTest = arch ? 0.06 : 0.35; spr.material.depthWrite = !arch;   // preserva o brilho suave da magia
   spr.center.set(0.5, 1 - WS.FOOT/WS.H);   // pés de cada conjunto ficam sobre o chão
   if(ext && P.dodge > 0){
@@ -237,7 +238,7 @@ function mpPeerSprite(p, dt, spd, mx, mz){
     }
     return p.sprTex[k];
   };
-  const arch = setKey === 'arch';
+  const arch = setKey === 'arch' || setKey === 'archf';   // as duas versões seguem o mesmo roteiro de quadros
   if(!p.spr){
     for(const k in WS.sheets) tex(k);
     p.spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex('move'), alphaTest: arch ? 0.06 : 0.35, transparent: true, depthWrite: !arch, toneMapped: false }));
